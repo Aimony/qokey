@@ -93,11 +93,11 @@ body {
 }
 
 .animate-fade-in {
-    animation: fadeIn var(--transition-default) ease forwards;
+    animation: fadeIn var(--transition-default) forwards;
 }
 
 .animate-slide-up {
-    animation: slideUp var(--transition-slow) ease forwards;
+    animation: slideUp var(--transition-slow) forwards;
 }
 
 /* ── Focus ring ── */
