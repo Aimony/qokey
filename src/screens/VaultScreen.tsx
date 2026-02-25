@@ -23,8 +23,10 @@ import {
   CheckOutlined,
   EyeOutlined,
   EyeInvisibleOutlined,
-  AppstoreOutlined
+  AppstoreOutlined,
+  KeyOutlined
 } from '@ant-design/icons'
+import { Modal } from 'antd'
 import { EntryForm } from '../components/EntryForm'
 import { PasswordGenerator } from '../components/PasswordGenerator'
 import './VaultScreen.css'
@@ -59,6 +61,10 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
   const [copied, setCopied] = useState<string | null>(null)
   const [view, setView] = useState<'list' | 'add' | 'edit'>('list')
   const [showGenerator, setShowGenerator] = useState(false)
+  const [showChangePassword, setShowChangePassword] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
 
   const loadEntries = useCallback(async () => {
     try {
@@ -122,7 +128,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     setTimeout(async () => {
       try {
         await navigator.clipboard.writeText('')
-      } catch {}
+      } catch { }
     }, 30000)
   }
 
@@ -150,6 +156,33 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     } catch (e) {
       console.error('Failed to update entry:', e)
       message.error('Failed to update entry')
+    }
+  }
+
+  const handleChangePassword = async () => {
+    if (!newPassword) {
+      message.error('Please enter a new password')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      message.error('Passwords do not match')
+      return
+    }
+
+    setChangingPassword(true)
+    try {
+      // Convert string to bytes for the backend
+      const passwordBytes = new TextEncoder().encode(newPassword)
+      await invoke('change_master_password', { newPassword: Array.from(passwordBytes) })
+      message.success('Master password changed successfully')
+      setShowChangePassword(false)
+      setNewPassword('')
+      setConfirmPassword('')
+    } catch (e) {
+      console.error('Failed to change master password:', e)
+      message.error(typeof e === 'string' ? e : 'Failed to change master password')
+    } finally {
+      setChangingPassword(false)
     }
   }
 
@@ -209,12 +242,12 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
               initial={
                 view === 'edit' && selectedEntry
                   ? {
-                      title: selectedEntry.title,
-                      username: selectedEntry.username,
-                      password: selectedEntry.password,
-                      url: selectedEntry.url || undefined,
-                      notes: selectedEntry.notes || undefined
-                    }
+                    title: selectedEntry.title,
+                    username: selectedEntry.username,
+                    password: selectedEntry.password,
+                    url: selectedEntry.url || undefined,
+                    notes: selectedEntry.notes || undefined
+                  }
                   : undefined
               }
               onSubmit={view === 'add' ? handleAddSubmit : handleEditSubmit}
@@ -254,6 +287,14 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
               icon={<AppstoreOutlined />}
               style={{ color: '#fff' }}
               onClick={() => setShowGenerator(true)}
+            />
+          </Tooltip>
+          <Tooltip title="Change Master Password">
+            <Button
+              type="text"
+              icon={<KeyOutlined />}
+              style={{ color: '#fff' }}
+              onClick={() => setShowChangePassword(true)}
             />
           </Tooltip>
           <Tooltip title="Lock Vault">
@@ -485,6 +526,45 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       </Layout>
 
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}
+
+      <Modal
+        title={<span style={{ color: '#f1f5f9' }}>Change Master Password</span>}
+        open={showChangePassword}
+        onOk={handleChangePassword}
+        onCancel={() => {
+          setShowChangePassword(false)
+          setNewPassword('')
+          setConfirmPassword('')
+        }}
+        okText="Change Password"
+        confirmLoading={changingPassword}
+        styles={{
+          mask: { backdropFilter: 'blur(4px)' },
+          body: { background: '#111827' },
+          header: { background: '#111827', borderBottom: '1px solid #1f2937' }
+        }}
+        okButtonProps={{ style: { background: '#6366f1' } }}
+      >
+        <Space direction="vertical" style={{ width: '100%', padding: '20px 0' }}>
+          <Text style={{ color: '#94a3b8', display: 'block', marginBottom: '12px' }}>
+            Enter a new master password. This will re-encrypt your entire vault.
+          </Text>
+          <Input.Password
+            placeholder="New master password"
+            size="large"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+          />
+          <Input.Password
+            placeholder="Confirm new password"
+            size="large"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+          />
+        </Space>
+      </Modal>
     </Layout>
   )
 }

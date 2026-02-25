@@ -253,3 +253,24 @@ pub fn generate_password(length: usize, use_uppercase: bool, use_lowercase: bool
 
     Ok(password)
 }
+
+/// Change the master password of the vault.
+#[tauri::command]
+pub fn change_master_password(new_password: Vec<u8>, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    // Derive new key and salt
+    let new_salt = crate::crypto::generate_salt();
+    let new_key = crate::crypto::derive_key(&new_password, &new_salt)?;
+
+    // Save with new key and salt
+    vault::save_vault(&path, &new_key, &new_salt, &vs.data)?;
+
+    // Update in-memory state
+    vs.key = new_key;
+    vs.salt = new_salt;
+
+    Ok(())
+}

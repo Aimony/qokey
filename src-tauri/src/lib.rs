@@ -26,6 +26,7 @@ pub fn run() {
             commands::update_entry,
             commands::delete_entry,
             commands::generate_password,
+            commands::change_master_password,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
