@@ -1,0 +1,127 @@
+.ef-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    max-width: 480px;
+    width: 100%;
+}
+
+.ef-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.ef-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.ef-label {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.ef-input {
+    padding: var(--space-md) var(--space-lg);
+    background: var(--bg-input);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--font-size-base);
+    font-family: var(--font-family);
+    transition: border-color var(--transition-fast);
+    outline: none;
+}
+
+.ef-input:focus {
+    border-color: var(--accent-primary);
+}
+
+.ef-input-error {
+    border-color: var(--accent-red) !important;
+}
+
+.ef-error {
+    font-size: var(--font-size-xs);
+    color: var(--accent-red);
+}
+
+.ef-textarea {
+    resize: vertical;
+    min-height: 72px;
+}
+
+/* ── Password row ── */
+.ef-password-row {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.ef-password-input {
+    flex: 1;
+}
+
+.ef-toggle-pw,
+.ef-gen-btn {
+    padding: var(--space-md);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color var(--transition-fast);
+}
+
+.ef-toggle-pw:hover,
+.ef-gen-btn:hover {
+    border-color: var(--accent-primary);
+}
+
+/* ── Actions ── */
+.ef-actions {
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: flex-end;
+    padding-top: var(--space-sm);
+}
+
+.ef-btn-cancel,
+.ef-btn-submit {
+    padding: var(--space-md) var(--space-xl);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.ef-btn-cancel {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+}
+
+.ef-btn-cancel:hover {
+    color: var(--text-primary);
+}
+
+.ef-btn-submit {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.ef-btn-submit:hover {
+    background: var(--accent-primary-hover);
+}

@@ -1,0 +1,255 @@
+use std::sync::Mutex;
+use serde::{Deserialize, Serialize};
+use tauri::State;
+use zeroize::{Zeroize, Zeroizing};
+
+use crate::vault::{self, VaultData, VaultEntry};
+
+/// Runtime state: holds the decrypted vault data and derived key in locked memory.
+pub struct VaultState {
+    pub data: VaultData,
+    pub key: Zeroizing<[u8; 32]>,
+    pub salt: [u8; 16],
+}
+
+impl Drop for VaultState {
+    fn drop(&mut self) {
+        // key is Zeroizing — auto-zeroized on drop
+        // data entries implement Drop with zeroize
+        self.salt.zeroize();
+    }
+}
+
+/// Application-wide managed state
+pub struct AppState {
+    pub vault: Mutex<Option<VaultState>>,
+}
+
+/// Metadata about an entry (no password exposed)
+#[derive(Debug, Clone, Serialize)]
+pub struct EntryMeta {
+    pub id: String,
+    pub title: String,
+    pub username: String,
+    pub url: Option<String>,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+/// Full entry details (includes password)
+#[derive(Debug, Clone, Serialize)]
+pub struct EntryDetail {
+    pub id: String,
+    pub title: String,
+    pub username: String,
+    pub password: String,
+    pub url: Option<String>,
+    pub notes: Option<String>,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+/// Input for creating/updating an entry
+#[derive(Debug, Deserialize)]
+pub struct EntryInput {
+    pub title: String,
+    pub username: String,
+    pub password: String,
+    pub url: Option<String>,
+    pub notes: Option<String>,
+}
+
+// ─── Tauri Commands ───────────────────────────────────────────────
+
+/// Check if a vault file already exists.
+#[tauri::command]
+pub fn check_vault_exists() -> Result<bool, String> {
+    let path = vault::default_vault_path()?;
+    Ok(path.exists())
+}
+
+/// Create a new vault with the given master password (as raw bytes).
+#[tauri::command]
+pub fn create_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    if path.exists() {
+        return Err("Vault already exists".to_string());
+    }
+
+    vault::create_vault(&path, &password)?;
+
+    // Immediately unlock after creation
+    let (data, salt) = vault::decrypt_vault(&path, &password)?;
+    let key = crate::crypto::derive_key(&password, &salt)?;
+
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    *vault_lock = Some(VaultState { data, key, salt });
+
+    Ok(())
+}
+
+/// Unlock the vault with the master password.
+#[tauri::command]
+pub fn unlock_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    if !path.exists() {
+        return Err("No vault found. Create one first.".to_string());
+    }
+
+    let (data, salt) = vault::decrypt_vault(&path, &password)?;
+    let key = crate::crypto::derive_key(&password, &salt)?;
+
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    *vault_lock = Some(VaultState { data, key, salt });
+
+    Ok(())
+}
+
+/// Lock the vault — zeroize all in-memory sensitive data.
+#[tauri::command]
+pub fn lock_vault(state: State<'_, AppState>) -> Result<(), String> {
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    // Drop triggers Zeroize on VaultState
+    *vault_lock = None;
+    Ok(())
+}
+
+/// List all entries (metadata only, no passwords).
+#[tauri::command]
+pub fn list_entries(state: State<'_, AppState>) -> Result<Vec<EntryMeta>, String> {
+    let vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_ref().ok_or("Vault is locked")?;
+
+    Ok(vs.data.entries.iter().map(|e| EntryMeta {
+        id: e.id.clone(),
+        title: e.title.clone(),
+        username: e.username.clone(),
+        url: e.url.clone(),
+        created_at: e.created_at,
+        updated_at: e.updated_at,
+    }).collect())
+}
+
+/// Get full entry details including password.
+#[tauri::command]
+pub fn get_entry(id: String, state: State<'_, AppState>) -> Result<EntryDetail, String> {
+    let vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_ref().ok_or("Vault is locked")?;
+
+    let entry = vs.data.entries.iter().find(|e| e.id == id)
+        .ok_or("Entry not found")?;
+
+    Ok(EntryDetail {
+        id: entry.id.clone(),
+        title: entry.title.clone(),
+        username: entry.username.clone(),
+        password: entry.password.clone(),
+        url: entry.url.clone(),
+        notes: entry.notes.clone(),
+        created_at: entry.created_at,
+        updated_at: entry.updated_at,
+    })
+}
+
+/// Add a new entry to the vault.
+#[tauri::command]
+pub fn add_entry(input: EntryInput, state: State<'_, AppState>) -> Result<String, String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|e| format!("Time error: {}", e))?
+        .as_secs() as i64;
+
+    let id = uuid::Uuid::new_v4().to_string();
+    let entry = VaultEntry {
+        id: id.clone(),
+        title: input.title,
+        username: input.username,
+        password: input.password,
+        url: input.url,
+        notes: input.notes,
+        created_at: now,
+        updated_at: now,
+    };
+
+    vs.data.entries.push(entry);
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+
+    Ok(id)
+}
+
+/// Update an existing entry.
+#[tauri::command]
+pub fn update_entry(id: String, input: EntryInput, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let entry = vs.data.entries.iter_mut().find(|e| e.id == id)
+        .ok_or("Entry not found")?;
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|e| format!("Time error: {}", e))?
+        .as_secs() as i64;
+
+    entry.title = input.title;
+    entry.username = input.username;
+    entry.password = input.password;
+    entry.url = input.url;
+    entry.notes = input.notes;
+    entry.updated_at = now;
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+
+    Ok(())
+}
+
+/// Delete an entry by ID.
+#[tauri::command]
+pub fn delete_entry(id: String, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let len_before = vs.data.entries.len();
+    vs.data.entries.retain(|e| e.id != id);
+    if vs.data.entries.len() == len_before {
+        return Err("Entry not found".to_string());
+    }
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+
+    Ok(())
+}
+
+/// Generate a random password with the given options.
+#[tauri::command]
+pub fn generate_password(length: usize, use_uppercase: bool, use_lowercase: bool, use_digits: bool, use_symbols: bool) -> Result<String, String> {
+    if length == 0 || length > 128 {
+        return Err("Password length must be 1-128".to_string());
+    }
+
+    let mut charset = Vec::new();
+    if use_lowercase { charset.extend_from_slice(b"abcdefghijklmnopqrstuvwxyz"); }
+    if use_uppercase { charset.extend_from_slice(b"ABCDEFGHIJKLMNOPQRSTUVWXYZ"); }
+    if use_digits { charset.extend_from_slice(b"0123456789"); }
+    if use_symbols { charset.extend_from_slice(b"!@#$%^&*()_+-=[]{}|;:,.<>?"); }
+
+    if charset.is_empty() {
+        return Err("At least one character set must be selected".to_string());
+    }
+
+    use rand::RngCore;
+    let mut rng = rand::rngs::OsRng;
+    let mut password = String::with_capacity(length);
+    for _ in 0..length {
+        let idx = (rng.next_u32() as usize) % charset.len();
+        password.push(charset[idx] as char);
+    }
+
+    Ok(password)
+}

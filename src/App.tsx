@@ -1,50 +1,52 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useState, useEffect } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { UnlockScreen } from './screens/UnlockScreen';
+import { VaultScreen } from './screens/VaultScreen';
+import './styles/global.css';
+
+type AppView = 'loading' | 'unlock' | 'vault';
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+  const [view, setView] = useState<AppView>('loading');
+  const [vaultExists, setVaultExists] = useState(false);
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
+  useEffect(() => {
+    (async () => {
+      try {
+        const exists = await invoke<boolean>('check_vault_exists');
+        setVaultExists(exists);
+        setView('unlock');
+      } catch (e) {
+        console.error('Init error:', e);
+        setView('unlock');
+      }
+    })();
+  }, []);
+
+  if (view === 'loading') {
+    return (
+      <div style={{
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'var(--bg-primary)',
+        color: 'var(--text-muted)',
+      }}>
+        Loading...
+      </div>
+    );
+  }
+
+  if (view === 'vault') {
+    return <VaultScreen onLocked={() => { setView('unlock'); setVaultExists(true); }} />;
   }
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+    <UnlockScreen
+      vaultExists={vaultExists}
+      onUnlocked={() => setView('vault')}
+    />
   );
 }
 

@@ -12,13 +12,15 @@
   "app": {
     "windows": [
       {
-        "title": "qokey",
-        "width": 800,
-        "height": 600
+        "title": "qokey — Password Vault",
+        "width": 900,
+        "height": 650,
+        "minWidth": 700,
+        "minHeight": 500
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
     }
   },
   "bundle": {
