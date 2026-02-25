@@ -1,8 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { Layout, List, Input, Button, Space, Typography, Avatar, Descriptions, message, Tooltip, Empty } from 'antd';
+import {
+    SearchOutlined, PlusOutlined, LockOutlined, EditOutlined,
+    DeleteOutlined, CopyOutlined, CheckOutlined, EyeOutlined, EyeInvisibleOutlined, AppstoreOutlined
+} from '@ant-design/icons';
 import { EntryForm } from '../components/EntryForm';
 import { PasswordGenerator } from '../components/PasswordGenerator';
 import './VaultScreen.css';
+
+const { Header, Sider, Content } = Layout;
+const { Title, Text, Paragraph } = Typography;
 
 interface EntryMeta {
     id: string;
@@ -38,6 +46,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             setEntries(result);
         } catch (e) {
             console.error('Failed to load entries:', e);
+            message.error('Failed to load entries');
         }
     }, []);
 
@@ -59,6 +68,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             setShowPassword(false);
         } catch (e) {
             console.error('Failed to get entry:', e);
+            message.error('Failed to load entry details');
         }
     };
 
@@ -67,9 +77,11 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             await invoke('delete_entry', { id });
             setSelectedId(null);
             setSelectedEntry(null);
+            message.success('Entry deleted');
             await loadEntries();
         } catch (e) {
             console.error('Failed to delete entry:', e);
+            message.error('Failed to delete entry');
         }
     };
 
@@ -85,8 +97,8 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     const handleCopy = async (text: string, field: string) => {
         await navigator.clipboard.writeText(text);
         setCopied(field);
+        message.success(`${field} copied to clipboard`);
         setTimeout(() => setCopied(null), 2000);
-        // Auto-clear clipboard after 30s
         setTimeout(async () => {
             try { await navigator.clipboard.writeText(''); } catch { }
         }, 30000);
@@ -96,9 +108,11 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         try {
             await invoke('add_entry', { input: data });
             setView('list');
+            message.success('Entry added');
             await loadEntries();
         } catch (e) {
             console.error('Failed to add entry:', e);
+            message.error('Failed to add entry');
         }
     };
 
@@ -109,9 +123,11 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             setView('list');
             setSelectedId(null);
             setSelectedEntry(null);
+            message.success('Entry updated');
             await loadEntries();
         } catch (e) {
             console.error('Failed to update entry:', e);
+            message.error('Failed to update entry');
         }
     };
 
@@ -121,16 +137,12 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         (e.url && e.url.toLowerCase().includes(search.toLowerCase()))
     );
 
-    // Format timestamp
     const formatDate = (ts: number) => {
         const d = new Date(ts * 1000);
         return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     };
 
-    // Get favicon initial
-    const getInitial = (title: string) => {
-        return title.charAt(0).toUpperCase();
-    };
+    const getInitial = (title: string) => title.charAt(0).toUpperCase();
 
     const getAccentColor = (title: string) => {
         const colors = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#f43f5e', '#84cc16'];
@@ -139,190 +151,191 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         return colors[Math.abs(hash) % colors.length];
     };
 
-    if (view === 'add') {
+    if (view === 'add' || (view === 'edit' && selectedEntry)) {
         return (
-            <div className="vault-screen">
-                <div className="vault-form-container animate-fade-in">
-                    <EntryForm mode="add" onSubmit={handleAddSubmit} onCancel={() => setView('list')} />
-                </div>
-            </div>
-        );
-    }
-
-    if (view === 'edit' && selectedEntry) {
-        return (
-            <div className="vault-screen">
-                <div className="vault-form-container animate-fade-in">
-                    <EntryForm
-                        mode="edit"
-                        initial={{
-                            title: selectedEntry.title,
-                            username: selectedEntry.username,
-                            password: selectedEntry.password,
-                            url: selectedEntry.url || undefined,
-                            notes: selectedEntry.notes || undefined,
-                        }}
-                        onSubmit={handleEditSubmit}
-                        onCancel={() => setView('list')}
-                    />
-                </div>
-            </div>
+            <Layout style={{ height: '100vh', background: 'var(--bg-primary)' }}>
+                <Content style={{ padding: '2rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                    <div style={{ width: '100%', maxWidth: '600px', background: 'var(--bg-card)', padding: '2rem', borderRadius: '16px', boxShadow: 'var(--shadow-lg)' }}>
+                        <EntryForm
+                            mode={view}
+                            initial={view === 'edit' && selectedEntry ? {
+                                title: selectedEntry.title,
+                                username: selectedEntry.username,
+                                password: selectedEntry.password,
+                                url: selectedEntry.url || undefined,
+                                notes: selectedEntry.notes || undefined,
+                            } : undefined}
+                            onSubmit={view === 'add' ? handleAddSubmit : handleEditSubmit}
+                            onCancel={() => setView('list')}
+                        />
+                    </div>
+                </Content>
+            </Layout>
         );
     }
 
     return (
-        <div className="vault-screen">
-            {/* ── Titlebar ── */}
-            <div className="vault-titlebar" data-tauri-drag-region>
-                <div className="vault-titlebar-brand">
-                    <span className="vault-logo-mini">🔐</span>
-                    <span className="vault-title-text">qokey</span>
-                </div>
-                <div className="vault-titlebar-actions">
-                    <button className="vt-btn" onClick={() => setShowGenerator(true)} title="Password Generator">🎲</button>
-                    <button className="vt-btn vt-lock" onClick={handleLock} title="Lock Vault">🔒</button>
-                </div>
-            </div>
+        <Layout style={{ height: '100vh' }}>
+            {/* Titlebar */}
+            <Header style={{
+                background: '#0a0e1a',
+                borderBottom: '1px solid #1f2937',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '0 20px',
+                height: '60px'
+            }} data-tauri-drag-region>
+                <Space data-tauri-drag-region>
+                    <span style={{ fontSize: '24px' }}>🔐</span>
+                    <Title level={4} style={{ margin: 0, color: '#f1f5f9' }}>qokey</Title>
+                </Space>
+                <Space>
+                    <Tooltip title="Password Generator">
+                        <Button type="text" icon={<AppstoreOutlined />} style={{ color: '#fff' }} onClick={() => setShowGenerator(true)} />
+                    </Tooltip>
+                    <Tooltip title="Lock Vault">
+                        <Button type="text" icon={<LockOutlined />} style={{ color: '#fff' }} onClick={handleLock} />
+                    </Tooltip>
+                </Space>
+            </Header>
 
-            {/* ── Main Content ── */}
-            <div className="vault-body">
-                {/* Sidebar / List */}
-                <div className="vault-list-panel">
-                    {/* Search */}
-                    <div className="vault-search-bar">
-                        <span className="vault-search-icon">🔍</span>
-                        <input
-                            className="vault-search-input"
+            <Layout>
+                {/* Sidebar */}
+                <Sider width={320} style={{ background: '#111827', borderRight: '1px solid #1f2937', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ padding: '16px' }}>
+                        <Input
+                            prefix={<SearchOutlined style={{ color: '#64748b' }} />}
+                            placeholder="Search entries..."
                             value={search}
                             onChange={e => setSearch(e.target.value)}
-                            placeholder="Search entries..."
-                            autoComplete="off"
-                            spellCheck={false}
+                            allowClear
+                            size="large"
+                            style={{ background: '#1f2937', borderColor: 'transparent', color: '#fff' }}
                         />
-                        {search && (
-                            <button className="vault-search-clear" onClick={() => setSearch('')}>✕</button>
-                        )}
                     </div>
 
-                    {/* Add button */}
-                    <button className="vault-add-btn" onClick={() => setView('add')}>
-                        <span>+</span> Add Entry
-                    </button>
+                    <div style={{ padding: '0 16px 16px' }}>
+                        <Button
+                            type="primary"
+                            icon={<PlusOutlined />}
+                            block
+                            size="large"
+                            onClick={() => setView('add')}
+                            style={{ background: '#6366f1' }}
+                        >
+                            Add Entry
+                        </Button>
+                    </div>
 
-                    {/* Entry list */}
-                    <div className="vault-entries">
-                        {filtered.length === 0 ? (
-                            <div className="vault-empty">
-                                {entries.length === 0
-                                    ? <><span className="vault-empty-icon">🏦</span><p>Your vault is empty</p><p className="vault-empty-hint">Add your first credential entry</p></>
-                                    : <p>No matching entries</p>
-                                }
-                            </div>
-                        ) : (
-                            filtered.map((entry, idx) => (
-                                <div
-                                    key={entry.id}
-                                    className={`vault-entry-card ${selectedId === entry.id ? 'active' : ''}`}
+                    <div style={{ flex: 1, overflowY: 'auto' }} className="vault-entries">
+                        <List
+                            dataSource={filtered}
+                            locale={{ emptyText: <Empty description="No entries found" image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}
+                            renderItem={(entry) => (
+                                <List.Item
                                     onClick={() => handleSelect(entry.id)}
-                                    style={{ animationDelay: `${idx * 30}ms` }}
+                                    style={{
+                                        padding: '12px 16px',
+                                        cursor: 'pointer',
+                                        borderBottom: '1px solid #1f2937',
+                                        background: selectedId === entry.id ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
+                                        transition: 'all 0.2s',
+                                        borderLeft: selectedId === entry.id ? '3px solid #6366f1' : '3px solid transparent'
+                                    }}
+                                    className="vault-list-item"
                                 >
-                                    <div className="vec-icon" style={{ background: getAccentColor(entry.title) }}>
-                                        {getInitial(entry.title)}
-                                    </div>
-                                    <div className="vec-info">
-                                        <span className="vec-title">{entry.title}</span>
-                                        <span className="vec-username">{entry.username || '—'}</span>
-                                    </div>
-                                </div>
-                            ))
-                        )}
+                                    <List.Item.Meta
+                                        avatar={
+                                            <Avatar style={{ backgroundColor: getAccentColor(entry.title), verticalAlign: 'middle' }} size="large">
+                                                {getInitial(entry.title)}
+                                            </Avatar>
+                                        }
+                                        title={<Text style={{ color: '#f1f5f9', fontSize: '15px' }}>{entry.title}</Text>}
+                                        description={<Text style={{ color: '#94a3b8' }}>{entry.username || '—'}</Text>}
+                                    />
+                                </List.Item>
+                            )}
+                        />
                     </div>
-                </div>
+                </Sider>
 
-                {/* Detail panel */}
-                <div className="vault-detail-panel">
+                {/* Main Content */}
+                <Content style={{ background: '#0a0e1a', padding: '32px', overflowY: 'auto' }}>
                     {selectedEntry ? (
-                        <div className="vault-detail animate-fade-in">
-                            <div className="vd-header">
-                                <div className="vd-icon" style={{ background: getAccentColor(selectedEntry.title) }}>
-                                    {getInitial(selectedEntry.title)}
-                                </div>
+                        <div className="animate-fade-in" style={{ maxWidth: '800px', margin: '0 auto' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '32px' }}>
+                                <Avatar style={{ backgroundColor: getAccentColor(selectedEntry.title), marginRight: '16px' }} size={64}>
+                                    <span style={{ fontSize: '24px' }}>{getInitial(selectedEntry.title)}</span>
+                                </Avatar>
                                 <div>
-                                    <h2 className="vd-title">{selectedEntry.title}</h2>
-                                    <span className="vd-date">Updated {formatDate(selectedEntry.updated_at)}</span>
+                                    <Title level={2} style={{ margin: 0 }}>{selectedEntry.title}</Title>
+                                    <Text type="secondary">Updated {formatDate(selectedEntry.updated_at)}</Text>
+                                </div>
+                                <div style={{ marginLeft: 'auto' }}>
+                                    <Space>
+                                        <Button icon={<EditOutlined />} onClick={() => setView('edit')}>Edit</Button>
+                                        <Button danger icon={<DeleteOutlined />} onClick={() => handleDelete(selectedEntry.id)}>Delete</Button>
+                                    </Space>
                                 </div>
                             </div>
 
-                            <div className="vd-fields">
-                                {/* Username */}
-                                <div className="vd-field">
-                                    <label className="vd-label">Username</label>
-                                    <div className="vd-value-row">
-                                        <span className="vd-value">{selectedEntry.username || '—'}</span>
-                                        {selectedEntry.username && (
-                                            <button className="vd-copy" onClick={() => handleCopy(selectedEntry.username, 'username')}>
-                                                {copied === 'username' ? '✓' : '📋'}
-                                            </button>
-                                        )}
+                            <Descriptions column={1} bordered size="middle" style={{ background: '#111827', borderRadius: '8px', overflow: 'hidden' }}>
+                                <Descriptions.Item label="Username" labelStyle={{ width: '150px', background: '#1a2035' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Text copyable={{ text: selectedEntry.username }}>{selectedEntry.username || '—'}</Text>
                                     </div>
-                                </div>
+                                </Descriptions.Item>
 
-                                {/* Password */}
-                                <div className="vd-field">
-                                    <label className="vd-label">Password</label>
-                                    <div className="vd-value-row">
-                                        <span className="vd-value vd-mono">
+                                <Descriptions.Item label="Password" labelStyle={{ background: '#1a2035' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                                        <Text style={{ fontFamily: 'monospace', letterSpacing: '1px' }}>
                                             {showPassword ? selectedEntry.password : '•'.repeat(Math.min(selectedEntry.password.length, 24))}
-                                        </span>
-                                        <button className="vd-copy" onClick={() => setShowPassword(!showPassword)}>
-                                            {showPassword ? '🙈' : '👁'}
-                                        </button>
-                                        <button className="vd-copy" onClick={() => handleCopy(selectedEntry.password, 'password')}>
-                                            {copied === 'password' ? '✓' : '📋'}
-                                        </button>
+                                        </Text>
+                                        <Space>
+                                            <Button
+                                                type="text"
+                                                icon={showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                                                onClick={() => setShowPassword(!showPassword)}
+                                            />
+                                            <Button
+                                                type="text"
+                                                icon={copied === 'password' ? <CheckOutlined style={{ color: '#10b981' }} /> : <CopyOutlined />}
+                                                onClick={() => handleCopy(selectedEntry.password, 'password')}
+                                            />
+                                        </Space>
                                     </div>
-                                </div>
+                                </Descriptions.Item>
 
-                                {/* URL */}
                                 {selectedEntry.url && (
-                                    <div className="vd-field">
-                                        <label className="vd-label">URL</label>
-                                        <div className="vd-value-row">
-                                            <span className="vd-value vd-url">{selectedEntry.url}</span>
-                                            <button className="vd-copy" onClick={() => handleCopy(selectedEntry.url!, 'url')}>
-                                                {copied === 'url' ? '✓' : '📋'}
-                                            </button>
-                                        </div>
-                                    </div>
+                                    <Descriptions.Item label="URL" labelStyle={{ background: '#1a2035' }}>
+                                        <Text copyable={{ text: selectedEntry.url }}>
+                                            <a href={selectedEntry.url} target="_blank" rel="noopener noreferrer">{selectedEntry.url}</a>
+                                        </Text>
+                                    </Descriptions.Item>
                                 )}
 
-                                {/* Notes */}
                                 {selectedEntry.notes && (
-                                    <div className="vd-field">
-                                        <label className="vd-label">Notes</label>
-                                        <p className="vd-notes">{selectedEntry.notes}</p>
-                                    </div>
+                                    <Descriptions.Item label="Notes" labelStyle={{ background: '#1a2035' }}>
+                                        <Paragraph style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{selectedEntry.notes}</Paragraph>
+                                    </Descriptions.Item>
                                 )}
-                            </div>
-
-                            {/* Detail actions */}
-                            <div className="vd-actions">
-                                <button className="vd-btn-edit" onClick={() => setView('edit')}>✏️ Edit</button>
-                                <button className="vd-btn-delete" onClick={() => handleDelete(selectedEntry.id)}>🗑️ Delete</button>
-                            </div>
+                            </Descriptions>
                         </div>
                     ) : (
-                        <div className="vault-detail-empty">
-                            <span className="vde-icon">👈</span>
-                            <p>Select an entry to view details</p>
+                        <div style={{ height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                            <Empty
+                                description={<span style={{ color: '#64748b', fontSize: '16px' }}>Select an entry to view details</span>}
+                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                            />
                         </div>
                     )}
-                </div>
-            </div>
+                </Content>
+            </Layout>
 
             {showGenerator && (
                 <PasswordGenerator onClose={() => setShowGenerator(false)} />
             )}
-        </div>
+        </Layout>
     );
 }

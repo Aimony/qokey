@@ -1,10 +1,13 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import './PasswordGenerator.css';
+import { Modal, Slider, Checkbox, Button, Input, Space, Typography, Progress, message } from 'antd';
+import { CopyOutlined, CheckOutlined, ReloadOutlined } from '@ant-design/icons';
+
+const { Text } = Typography;
 
 interface PasswordGeneratorProps {
     onUse?: (password: string) => void;
-    onClose?: () => void;
+    onClose: () => void;
 }
 
 export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
@@ -29,13 +32,20 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
             setCopied(false);
         } catch (e: any) {
             console.error('Generate error:', e);
+            message.error('Failed to generate password');
         }
     }, [length, uppercase, lowercase, digits, symbols]);
+
+    // Initial generate
+    useEffect(() => {
+        generate();
+    }, []);
 
     const handleCopy = async () => {
         if (password) {
             await navigator.clipboard.writeText(password);
             setCopied(true);
+            message.success('Password copied to clipboard');
             // Auto-clear clipboard after 30 seconds
             setTimeout(async () => {
                 try {
@@ -60,83 +70,91 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
         if (digits) pool += 10;
         if (symbols) pool += 26;
         const entropy = length * Math.log2(pool || 1);
-        if (entropy < 40) return { label: 'Weak', color: 'var(--accent-red)', pct: 25 };
-        if (entropy < 60) return { label: 'Fair', color: 'var(--accent-amber)', pct: 50 };
-        if (entropy < 80) return { label: 'Strong', color: 'var(--accent-green)', pct: 75 };
-        return { label: 'Very Strong', color: 'var(--accent-green)', pct: 100 };
+        if (entropy < 40) return { label: 'Weak', color: '#ff4d4f', pct: 25 };
+        if (entropy < 60) return { label: 'Fair', color: '#faad14', pct: 50 };
+        if (entropy < 80) return { label: 'Strong', color: '#52c41a', pct: 75 };
+        return { label: 'Very Strong', color: '#52c41a', pct: 100 };
     };
 
     const strength = getStrength();
 
     return (
-        <div className="pg-overlay" onClick={onClose}>
-            <div className="pg-panel animate-slide-up" onClick={e => e.stopPropagation()}>
-                <div className="pg-header">
-                    <h3>Password Generator</h3>
-                    {onClose && <button className="pg-close" onClick={onClose}>✕</button>}
-                </div>
+        <Modal
+            title="Password Generator"
+            open={true}
+            onCancel={onClose}
+            footer={null}
+            centered
+        >
+            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+                <Space.Compact style={{ width: '100%' }}>
+                    <Input
+                        value={password}
+                        readOnly
+                        size="large"
+                        placeholder="Click Generate"
+                        style={{ fontFamily: 'monospace', fontSize: '1.2rem', textAlign: 'center' }}
+                    />
+                    <Button
+                        size="large"
+                        icon={copied ? <CheckOutlined /> : <CopyOutlined />}
+                        onClick={handleCopy}
+                        disabled={!password}
+                    />
+                    <Button
+                        size="large"
+                        icon={<ReloadOutlined />}
+                        onClick={generate}
+                    />
+                </Space.Compact>
 
-                {/* Generated password */}
-                <div className="pg-output">
-                    <code className="pg-password">{password || 'Click Generate'}</code>
-                    <div className="pg-output-actions">
-                        <button className="pg-btn-icon" onClick={handleCopy} disabled={!password} title="Copy">
-                            {copied ? '✓' : '📋'}
-                        </button>
-                    </div>
-                </div>
-
-                {/* Strength bar */}
                 {password && (
-                    <div className="pg-strength">
-                        <div className="pg-strength-bar">
-                            <div className="pg-strength-fill" style={{ width: `${strength.pct}%`, background: strength.color }} />
-                        </div>
-                        <span className="pg-strength-label" style={{ color: strength.color }}>{strength.label}</span>
+                    <div>
+                        <Progress
+                            percent={strength.pct}
+                            strokeColor={strength.color}
+                            showInfo={false}
+                            size="small"
+                        />
+                        <Text style={{ color: strength.color, display: 'block', textAlign: 'right', fontSize: '0.8rem', marginTop: 4 }}>
+                            {strength.label}
+                        </Text>
                     </div>
                 )}
 
-                {/* Options */}
-                <div className="pg-options">
-                    <div className="pg-slider-row">
-                        <label>Length: {length}</label>
-                        <input
-                            type="range"
-                            min={8}
-                            max={64}
-                            value={length}
-                            onChange={e => setLength(parseInt(e.target.value))}
-                            className="pg-slider"
-                        />
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <Text>Length</Text>
+                        <Text strong>{length}</Text>
                     </div>
-                    <div className="pg-toggles">
-                        <label className="pg-toggle">
-                            <input type="checkbox" checked={lowercase} onChange={e => setLowercase(e.target.checked)} />
-                            <span>a-z</span>
-                        </label>
-                        <label className="pg-toggle">
-                            <input type="checkbox" checked={uppercase} onChange={e => setUppercase(e.target.checked)} />
-                            <span>A-Z</span>
-                        </label>
-                        <label className="pg-toggle">
-                            <input type="checkbox" checked={digits} onChange={e => setDigits(e.target.checked)} />
-                            <span>0-9</span>
-                        </label>
-                        <label className="pg-toggle">
-                            <input type="checkbox" checked={symbols} onChange={e => setSymbols(e.target.checked)} />
-                            <span>#$%</span>
-                        </label>
-                    </div>
+                    <Slider
+                        min={8}
+                        max={64}
+                        value={length}
+                        onChange={setLength}
+                    />
                 </div>
 
-                {/* Actions */}
-                <div className="pg-actions">
-                    <button className="pg-generate" onClick={generate}>Generate</button>
-                    {onUse && (
-                        <button className="pg-use" onClick={handleUse} disabled={!password}>Use Password</button>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                    <Checkbox checked={lowercase} onChange={e => setLowercase(e.target.checked)}>a-z (Lowercase)</Checkbox>
+                    <Checkbox checked={uppercase} onChange={e => setUppercase(e.target.checked)}>A-Z (Uppercase)</Checkbox>
+                    <Checkbox checked={digits} onChange={e => setDigits(e.target.checked)}>0-9 (Digits)</Checkbox>
+                    <Checkbox checked={symbols} onChange={e => setSymbols(e.target.checked)}>#$& (Symbols)</Checkbox>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
+                    <Button size="large" onClick={onClose}>Cancel</Button>
+                    {onUse ? (
+                        <Button type="primary" size="large" onClick={handleUse} disabled={!password}>
+                            Use Password
+                        </Button>
+                    ) : (
+                        <Button type="primary" size="large" onClick={generate}>
+                            Regenerate
+                        </Button>
                     )}
                 </div>
-            </div>
-        </div>
+            </Space>
+        </Modal>
     );
 }

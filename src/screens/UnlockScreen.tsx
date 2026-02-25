@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { VirtualKeyboard } from '../components/VirtualKeyboard';
+import { Title, Alert, Spin } from 'antd'; // Typography causes warning if destructuring isn't from explicit Typography
+import { Typography } from 'antd';
+import { CheckCircleOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import './UnlockScreen.css';
 
 interface UnlockScreenProps {
@@ -20,7 +23,6 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
 
         try {
             if (!vaultExists) {
-                // Creating new vault — need confirmation
                 if (!confirmMode) {
                     setFirstPassword(passwordBytes);
                     setConfirmMode(true);
@@ -28,34 +30,27 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
                     return;
                 }
 
-                // Compare with first password
                 if (!firstPassword || firstPassword.length !== passwordBytes.length ||
                     !firstPassword.every((v, i) => v === passwordBytes[i])) {
                     setError('Passwords do not match. Try again.');
                     setConfirmMode(false);
                     setFirstPassword(null);
-                    // Zeroize
                     crypto.getRandomValues(passwordBytes);
                     if (firstPassword) crypto.getRandomValues(firstPassword);
                     setLoading(false);
                     return;
                 }
 
-                // Create vault
                 await invoke('create_vault', { password: Array.from(passwordBytes) });
-                // Zeroize both
                 crypto.getRandomValues(passwordBytes);
                 crypto.getRandomValues(firstPassword);
                 setFirstPassword(null);
             } else {
-                // Unlock existing vault
                 await invoke('unlock_vault', { password: Array.from(passwordBytes) });
-                // Zeroize
                 crypto.getRandomValues(passwordBytes);
             }
             onUnlocked();
         } catch (e: any) {
-            // Zeroize on error
             crypto.getRandomValues(passwordBytes);
             if (firstPassword) crypto.getRandomValues(firstPassword);
 
@@ -82,7 +77,6 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
     return (
         <div className="unlock-screen">
             <div className="unlock-content animate-slide-up">
-                {/* Logo & Branding */}
                 <div className="unlock-brand">
                     <div className="unlock-icon">
                         <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
@@ -92,31 +86,30 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
                             <line x1="24" y1="35" x2="24" y2="39" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                         </svg>
                     </div>
-                    <h1 className="unlock-title">qokey</h1>
-                    <p className="unlock-subtitle">
+                    <Typography.Title level={2} className="unlock-title" style={{ margin: 0, marginTop: 16 }}>qokey</Typography.Title>
+                    <Typography.Text className="unlock-subtitle" type="secondary">
                         {!vaultExists
                             ? (confirmMode ? 'Confirm your master password' : 'Create your master password')
                             : 'Enter your master password'}
-                    </p>
+                    </Typography.Text>
                 </div>
 
-                {/* Error */}
                 {error && (
-                    <div className="unlock-error animate-fade-in">
-                        <span className="unlock-error-icon">⚠</span>
-                        {error}
-                    </div>
+                    <Alert
+                        message={error}
+                        type="error"
+                        showIcon
+                        className="animate-fade-in"
+                        style={{ marginBottom: 24, textAlign: 'left' }}
+                    />
                 )}
 
-                {/* Loading overlay */}
                 {loading && (
                     <div className="unlock-loading">
-                        <div className="unlock-spinner" />
-                        <span>Deriving key…</span>
+                        <Spin size="large" tip="Deriving key..." />
                     </div>
                 )}
 
-                {/* Virtual Keyboard */}
                 {!loading && (
                     <VirtualKeyboard
                         onSubmit={handleSubmit}
@@ -129,9 +122,8 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
                     />
                 )}
 
-                {/* Security badge */}
                 <div className="unlock-badge">
-                    <span className="badge-dot" />
+                    <CheckCircleOutlined style={{ marginRight: 6, color: '#10b981' }} />
                     Zero-Knowledge • Offline • Encrypted
                 </div>
             </div>

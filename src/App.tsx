@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { Spin } from 'antd';
 import { UnlockScreen } from './screens/UnlockScreen';
 import { VaultScreen } from './screens/VaultScreen';
-import './styles/global.css';
 
 type AppView = 'loading' | 'unlock' | 'vault';
 
@@ -26,14 +26,14 @@ function App() {
   if (view === 'loading') {
     return (
       <div style={{
-        height: '100%',
+        height: '100vh',
+        width: '100vw',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'var(--bg-primary)',
-        color: 'var(--text-muted)',
+        background: '#0a0e1a',
       }}>
-        Loading...
+        <Spin size="large" tip="Loading vault..." />
       </div>
     );
   }
