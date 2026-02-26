@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Tooltip, Input, Typography, Space, Progress, message } from 'antd'
+import { Button, Typography, Space, message } from 'antd'
 import {
     EditOutlined,
     DeleteOutlined,
@@ -16,7 +16,7 @@ import {
 } from '@ant-design/icons'
 import { EntryDetail } from '../../types'
 
-const { Title, Text, Paragraph } = Typography
+const { Title } = Typography
 
 interface VaultDetailProps {
     entry: EntryDetail | null
@@ -28,21 +28,7 @@ interface VaultDetailProps {
 
 const getInitial = (title: string) => title.charAt(0).toUpperCase()
 
-const getAccentColor = (title: string) => {
-    const colors = [
-        '#6366f1',
-        '#8b5cf6',
-        '#ec4899',
-        '#f59e0b',
-        '#10b981',
-        '#06b6d4',
-        '#f43f5e',
-        '#84cc16'
-    ]
-    let hash = 0
-    for (let i = 0; i < title.length; i++) hash = title.charCodeAt(i) + ((hash << 5) - hash)
-    return colors[Math.abs(hash) % colors.length]
-}
+
 
 export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onRestore }: VaultDetailProps) {
     const [showPassword, setShowPassword] = useState(false)
@@ -68,36 +54,36 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
     if (!entry) {
         return (
             <div className="vault-detail-col empty" data-tauri-drag-region>
-                <div style={{ color: '#64748b' }}>Select an entry to view details</div>
+                <div style={{ color: 'var(--text-muted)' }}>Select an entry to view details</div>
             </div>
         )
     }
 
-    const bgColor = getAccentColor(entry.title)
+
 
     return (
         <div className="vault-detail-col" data-tauri-drag-region>
             {/* Top Bar actions */}
             <div className="vd-topbar">
-                <Button type="text" icon={<ArrowsAltOutlined />} style={{ color: '#94a3b8' }} />
+                <Button type="text" icon={<ArrowsAltOutlined />} style={{ color: 'var(--text-secondary)' }} />
                 <Space>
                     <Button
                         type="text"
-                        icon={entry.favorite ? <StarFilled style={{ color: '#eab308' }} /> : <StarOutlined />}
+                        icon={entry.favorite ? <StarFilled style={{ color: 'var(--accent-amber)' }} /> : <StarOutlined />}
                         onClick={() => onFavoriteToggle(entry.id)}
-                        style={{ color: entry.favorite ? '#eab308' : '#94a3b8' }}
+                        style={{ color: entry.favorite ? 'var(--accent-amber)' : 'var(--text-secondary)' }}
                     />
                     {!entry.trash && (
-                        <Button type="text" icon={<EditOutlined />} onClick={onEdit} style={{ color: '#94a3b8' }}>
+                        <Button type="text" icon={<EditOutlined />} onClick={onEdit} style={{ color: 'var(--text-secondary)' }}>
                             Edit
                         </Button>
                     )}
                     {entry.trash && (
-                        <Button type="text" icon={<ReloadOutlined />} onClick={() => onRestore(entry.id)} style={{ color: '#10b981' }}>
+                        <Button type="text" icon={<ReloadOutlined />} onClick={() => onRestore(entry.id)} style={{ color: 'var(--accent-green)' }}>
                             Restore
                         </Button>
                     )}
-                    <Button type="text" icon={<DeleteOutlined />} onClick={() => onDelete(entry.id)} style={{ color: '#ef4444' }}>
+                    <Button type="text" icon={<DeleteOutlined />} onClick={() => onDelete(entry.id)} style={{ color: 'var(--accent-red)' }}>
                         {entry.trash ? 'Delete Permanently' : 'Trash'}
                     </Button>
                 </Space>
@@ -107,10 +93,10 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                 <div className="vd-content">
                     {/* Header area (Icon & Title) */}
                     <div className="vd-header">
-                        <div className="vd-huge-icon" style={{ background: '#f8fafc', color: '#0f172a' }}>
+                        <div className="vd-huge-icon" style={{ background: 'var(--text-primary)', color: 'var(--bg-primary)' }}>
                             <span>{getInitial(entry.title)}</span>
                         </div>
-                        <Title level={2} style={{ color: '#f8fafc', margin: '16px 0 8px', fontWeight: 600 }}>
+                        <Title level={2} style={{ color: 'var(--text-primary)', margin: '16px 0 8px', fontWeight: 600 }}>
                             {entry.title}
                         </Title>
                         {entry.url && (
@@ -125,12 +111,12 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                         <div className="vd-field-group">
                             <div className="vd-label">USERNAME</div>
                             <div className="vd-input-box">
-                                <UserOutlined style={{ color: '#64748b', marginRight: '12px' }} />
+                                <UserOutlined style={{ color: 'var(--text-muted)', marginRight: '12px' }} />
                                 <span className="vd-input-text">{entry.username || '—'}</span>
                                 {entry.username && (
                                     <Button
                                         type="text"
-                                        icon={copied === 'username' ? <CheckOutlined style={{ color: '#10b981' }} /> : <CopyOutlined />}
+                                        icon={copied === 'username' ? <CheckOutlined style={{ color: 'var(--accent-green)' }} /> : <CopyOutlined />}
                                         onClick={() => handleCopy(entry.username, 'username')}
                                         className="vd-copy-btn"
                                     />
@@ -142,7 +128,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                         <div className="vd-field-group">
                             <div className="vd-label">PASSWORD</div>
                             <div className="vd-input-box">
-                                <KeyOutlined style={{ color: '#3b82f6', marginRight: '12px' }} />
+                                <KeyOutlined style={{ color: 'var(--accent-primary)', marginRight: '12px' }} />
                                 <span className="vd-input-text" style={{ fontFamily: showPassword ? 'inherit' : 'monospace', letterSpacing: showPassword ? 'normal' : '2px' }}>
                                     {showPassword ? entry.password : '•'.repeat(16)}
                                 </span>
@@ -155,7 +141,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                                     />
                                     <Button
                                         type="text"
-                                        icon={copied === 'password' ? <CheckOutlined style={{ color: '#10b981' }} /> : <CopyOutlined />}
+                                        icon={copied === 'password' ? <CheckOutlined style={{ color: 'var(--accent-green)' }} /> : <CopyOutlined />}
                                         onClick={() => handleCopy(entry.password, 'password')}
                                         className="vd-copy-btn"
                                     />
@@ -164,12 +150,12 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                             {/* Fake password strength indicator */}
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
                                 <div style={{ display: 'flex', gap: '4px', flex: 1, maxWidth: '120px' }}>
-                                    <div style={{ height: '4px', flex: 1, background: '#10b981', borderRadius: '2px' }} />
-                                    <div style={{ height: '4px', flex: 1, background: '#10b981', borderRadius: '2px' }} />
-                                    <div style={{ height: '4px', flex: 1, background: '#10b981', borderRadius: '2px' }} />
-                                    <div style={{ height: '4px', flex: 1, background: '#475569', borderRadius: '2px' }} />
+                                    <div style={{ height: '4px', flex: 1, background: 'var(--accent-green)', borderRadius: '2px' }} />
+                                    <div style={{ height: '4px', flex: 1, background: 'var(--accent-green)', borderRadius: '2px' }} />
+                                    <div style={{ height: '4px', flex: 1, background: 'var(--accent-green)', borderRadius: '2px' }} />
+                                    <div style={{ height: '4px', flex: 1, background: 'var(--border-default)', borderRadius: '2px' }} />
                                 </div>
-                                <span style={{ color: '#10b981', fontSize: '12px', fontWeight: 500 }}>Strong</span>
+                                <span style={{ color: 'var(--accent-green)', fontSize: '12px', fontWeight: 500 }}>Strong</span>
                             </div>
                         </div>
 

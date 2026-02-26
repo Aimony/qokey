@@ -176,7 +176,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
   if (view === 'add' || (view === 'edit' && selectedEntry)) {
     return (
-      <Layout style={{ height: '100vh', background: '#0a0e1a' }}>
+      <Layout style={{ height: '100vh', background: 'var(--bg-primary)' }}>
         <Content
           style={{
             padding: '2rem',
@@ -190,7 +190,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             style={{
               width: '100%',
               maxWidth: '600px',
-              background: '#111827',
+              background: 'var(--bg-secondary)',
               padding: '2rem',
               borderRadius: '16px',
               boxShadow: 'var(--shadow-lg)'
@@ -285,7 +285,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
           />
         ) : (
           <div className="vault-detail-col empty" data-tauri-drag-region>
-            <div style={{ color: '#64748b' }}>Select an entry to view details</div>
+            <div style={{ color: 'var(--text-muted)' }}>Select an entry to view details</div>
           </div>
         )}
       </div>
@@ -293,7 +293,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}
 
       <Modal
-        title={<span style={{ color: '#f1f5f9' }}>Change Master Password</span>}
+        title={<span style={{ color: 'var(--text-primary)' }}>Change Master Password</span>}
         open={showChangePassword}
         onOk={handleChangePassword}
         onCancel={() => {
@@ -305,13 +305,13 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         confirmLoading={changingPassword}
         styles={{
           mask: { backdropFilter: 'blur(4px)' },
-          body: { background: '#111827' },
-          header: { background: '#111827', borderBottom: '1px solid #1f2937' }
+          body: { background: 'var(--bg-secondary)' },
+          header: { background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-default)' }
         }}
-        okButtonProps={{ style: { background: '#6366f1' } }}
+        okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
       >
         <Space direction="vertical" style={{ width: '100%', padding: '20px 0' }}>
-          <Text style={{ color: '#94a3b8', display: 'block', marginBottom: '12px' }}>
+          <Text style={{ color: 'var(--text-secondary)', display: 'block', marginBottom: '12px' }}>
             Enter a new master password. This will re-encrypt your entire vault.
           </Text>
           <Input.Password
@@ -319,20 +319,20 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             size="large"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
           />
           <Input.Password
             placeholder="Confirm new password"
             size="large"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
           />
         </Space>
       </Modal>
 
       <Modal
-        title={<span style={{ color: '#f1f5f9' }}>New Folder</span>}
+        title={<span style={{ color: 'var(--text-primary)' }}>New Folder</span>}
         open={showAddFolder}
         onOk={submitAddFolder}
         onCancel={() => {
@@ -342,10 +342,10 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         okText="Create"
         styles={{
           mask: { backdropFilter: 'blur(4px)' },
-          body: { background: '#111827' },
-          header: { background: '#111827', borderBottom: '1px solid #1f2937' }
+          body: { background: 'var(--bg-secondary)' },
+          header: { background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-default)' }
         }}
-        okButtonProps={{ style: { background: '#6366f1' } }}
+        okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
       >
         <Space direction="vertical" style={{ width: '100%', padding: '20px 0' }}>
           <Input
@@ -353,7 +353,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             size="large"
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
-            style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
             autoFocus
           />
         </Space>

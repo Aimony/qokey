@@ -1,4 +1,4 @@
-import { Typography, Space, Button, Badge, Dropdown, MenuProps } from 'antd'
+import { Typography, Button, Dropdown, MenuProps } from 'antd'
 import {
     LockFilled,
     PlusOutlined,
@@ -10,7 +10,10 @@ import {
     ApiOutlined,
     KeyOutlined,
     UnlockOutlined,
+    BulbFilled,
+    BulbOutlined
 } from '@ant-design/icons'
+import { useTheme } from '../../contexts/ThemeContext'
 
 const { Title, Text } = Typography
 
@@ -37,7 +40,15 @@ export function VaultSidebar({
     folders,
     onAddFolder,
 }: VaultSidebarProps) {
+    const { theme, toggleTheme } = useTheme()
+
     const settingsMenu: MenuProps['items'] = [
+        {
+            key: 'theme',
+            icon: theme === 'light' ? <BulbFilled /> : <BulbOutlined />,
+            label: `Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`,
+            onClick: toggleTheme,
+        },
         {
             key: 'generator',
             icon: <ApiOutlined />,
@@ -63,9 +74,9 @@ export function VaultSidebar({
     ]
 
     const navItems = [
-        { id: 'all', icon: <AppstoreFilled />, label: 'All Items', count: counts.all, color: '#6366f1' },
-        { id: 'favorites', icon: <StarFilled />, label: 'Favorites', count: counts.favorites, color: '#94a3b8' },
-        { id: 'trash', icon: <DeleteFilled />, label: 'Trash', count: counts.trash, color: '#94a3b8' },
+        { id: 'all', icon: <AppstoreFilled />, label: 'All Items', count: counts.all, color: 'var(--accent-primary)' },
+        { id: 'favorites', icon: <StarFilled />, label: 'Favorites', count: counts.favorites, color: 'var(--text-secondary)' },
+        { id: 'trash', icon: <DeleteFilled />, label: 'Trash', count: counts.trash, color: 'var(--text-secondary)' },
     ]
 
     return (
@@ -76,7 +87,7 @@ export function VaultSidebar({
                     <LockFilled />
                 </div>
                 <div>
-                    <Title level={4} style={{ margin: 0, color: '#f8fafc', fontSize: '16px' }}>
+                    <Title level={4} style={{ margin: 0, color: 'var(--text-primary)', fontSize: '16px' }}>
                         qokey Vault
                     </Title>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -85,10 +96,10 @@ export function VaultSidebar({
                                 width: '6px',
                                 height: '6px',
                                 borderRadius: '50%',
-                                background: '#10b981',
+                                background: 'var(--accent-green)',
                             }}
                         />
-                        <Text style={{ color: '#94a3b8', fontSize: '12px' }}>Zero-Knowledge</Text>
+                        <Text style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>Zero-Knowledge</Text>
                     </div>
                 </div>
             </div>
@@ -102,7 +113,7 @@ export function VaultSidebar({
                     size="large"
                     onClick={onAdd}
                     style={{
-                        background: '#3b82f6',
+                        background: 'var(--accent-primary)',
                         borderRadius: '8px',
                         height: '40px',
                         fontWeight: 600,
@@ -123,7 +134,7 @@ export function VaultSidebar({
                             onClick={() => setActiveTab(item.id)}
                         >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <span style={{ color: activeTab === item.id ? '#3b82f6' : item.color }}>
+                                <span style={{ color: activeTab === item.id ? 'var(--accent-primary)' : item.color }}>
                                     {item.icon}
                                 </span>
                                 <span className="vs-nav-label">{item.label}</span>
@@ -143,7 +154,7 @@ export function VaultSidebar({
             <div className="vs-section" style={{ flex: 1 }}>
                 <div className="vs-section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span>FOLDERS</span>
-                    <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} style={{ color: '#64748b' }} />
+                    <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} style={{ color: 'var(--text-muted)' }} />
                 </div>
                 <div className="vs-nav-items">
                     {folders.map((item) => (
@@ -153,8 +164,8 @@ export function VaultSidebar({
                             onClick={() => setActiveTab(item.id)}
                         >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <span style={{ color: activeTab === item.id ? '#3b82f6' : '#94a3b8' }}><FolderFilled /></span>
-                                <span className="vs-nav-label" style={{ color: activeTab === item.id ? '#f8fafc' : '#94a3b8' }}>{item.name}</span>
+                                <span style={{ color: activeTab === item.id ? 'var(--accent-primary)' : 'var(--text-secondary)' }}><FolderFilled /></span>
+                                <span className="vs-nav-label" style={{ color: activeTab === item.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{item.name}</span>
                             </div>
                         </div>
                     ))}
@@ -168,17 +179,17 @@ export function VaultSidebar({
                         <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=qokey" alt="avatar" />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                        <span style={{ color: '#f8fafc', fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <span style={{ color: 'var(--text-primary)', fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             alex@qokey.io
                         </span>
-                        <span style={{ color: '#64748b', fontSize: '12px' }}>Online</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Online</span>
                     </div>
                 </div>
                 <Dropdown menu={{ items: settingsMenu }} placement="topLeft" trigger={['click']}>
                     <Button
                         type="text"
                         icon={<SettingFilled />}
-                        style={{ color: '#94a3b8' }}
+                        style={{ color: 'var(--text-secondary)' }}
                     />
                 </Dropdown>
             </div>

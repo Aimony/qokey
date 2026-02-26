@@ -47,7 +47,7 @@ export function VaultList({
             <div className="vl-header" data-tauri-drag-region>
                 <div style={{ padding: '20px', display: 'flex', gap: '12px', alignItems: 'center' }}>
                     <Input
-                        prefix={<SearchOutlined style={{ color: '#64748b' }} />}
+                        prefix={<SearchOutlined style={{ color: 'var(--text-muted)' }} />}
                         placeholder="Search vault..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
@@ -58,7 +58,7 @@ export function VaultList({
                     <Button
                         type="text"
                         icon={<FilterOutlined />}
-                        style={{ color: '#94a3b8', fontSize: '18px' }}
+                        style={{ color: 'var(--text-secondary)', fontSize: '18px' }}
                     />
                 </div>
             </div>
@@ -67,7 +67,7 @@ export function VaultList({
             <div className="vl-content">
                 {filtered.length === 0 ? (
                     <Empty
-                        description={<span style={{ color: '#64748b' }}>No entries found</span>}
+                        description={<span style={{ color: 'var(--text-muted)' }}>No entries found</span>}
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
                         style={{ marginTop: '40px' }}
                     />
@@ -85,8 +85,8 @@ export function VaultList({
                                     <div
                                         className="v-item-icon"
                                         style={{
-                                            background: isActive ? '#f8fafc' : bgColor,
-                                            color: isActive ? '#0f172a' : '#fff'
+                                            background: isActive ? 'var(--text-primary)' : bgColor,
+                                            color: isActive ? 'var(--bg-primary)' : '#fff'
                                         }}
                                     >
                                         <span>{getInitial(entry.title)}</span>

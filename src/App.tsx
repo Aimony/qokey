@@ -11,7 +11,7 @@ function App() {
   const [vaultExists, setVaultExists] = useState(false)
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       try {
         const exists = await invoke<boolean>('check_vault_exists')
         setVaultExists(exists)
@@ -32,7 +32,7 @@ function App() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#0a0e1a'
+          background: 'var(--bg-primary)'
         }}
       >
         <Spin size="large" tip="Loading vault..." />

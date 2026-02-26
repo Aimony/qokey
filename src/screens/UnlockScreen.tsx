@@ -2,9 +2,13 @@ import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import {
   SafetyOutlined,
-  LockFilled
+  LockFilled,
+  BulbFilled,
+  BulbOutlined
 } from '@ant-design/icons'
+import { Button } from 'antd'
 import { VirtualKeyboard } from '../components/VirtualKeyboard'
+import { useTheme } from '../contexts/ThemeContext'
 import './UnlockScreen.css'
 
 interface UnlockScreenProps {
@@ -13,6 +17,7 @@ interface UnlockScreenProps {
 }
 
 export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
+  const { theme, toggleTheme } = useTheme()
   const [error, setError] = useState('')
 
   const [confirmMode, setConfirmMode] = useState(false)
@@ -87,7 +92,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
   return (
     <div className="us-container">
       {/* ── Header ── */}
-      <header className="us-header">
+      <header className="us-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '0 2rem' }}>
         <div className="us-brand">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M12 2L15 9H22L16 14L18 21L12 17L6 21L8 14L2 9H9L12 2Z" fill="#3B82F6" />
@@ -95,6 +100,13 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           </svg>
           <span className="us-brand-text">Qokey</span>
         </div>
+        <Button
+          type="text"
+          icon={theme === 'light' ? <BulbFilled /> : <BulbOutlined />}
+          onClick={toggleTheme}
+          style={{ color: 'var(--text-secondary)' }}
+          title="Toggle Theme"
+        />
       </header>
 
       {/* ── Main content ── */}

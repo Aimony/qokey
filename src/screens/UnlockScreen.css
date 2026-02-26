@@ -2,10 +2,9 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #0D111D;
-  color: #fff;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-image: radial-gradient(circle at 50% 30%, rgba(30, 42, 69, 0.6) 0%, rgba(13, 17, 29, 1) 70%);
   position: relative;
   overflow: hidden;
 }
@@ -29,28 +28,28 @@
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #f1f5f9;
+  color: var(--text-primary);
 }
 
 .us-badge {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--border-subtle);
+  border: 1px solid var(--border-default);
   padding: 6px 12px;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 600;
   font-family: monospace;
   letter-spacing: 0.05em;
-  color: #94A3B8;
+  color: var(--text-secondary);
 }
 
 .us-airgap-dot {
   width: 6px;
   height: 6px;
-  background: #ef4444;
+  background: var(--accent-red);
   border-radius: 50%;
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
 }
@@ -90,7 +89,7 @@
 .us-lock-circle {
   width: 64px;
   height: 64px;
-  background: #1B2132;
+  background: var(--bg-tertiary);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -102,14 +101,14 @@
 .us-title {
   font-size: 1.75rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--text-primary);
   margin: 0 0 8px 0;
   letter-spacing: -0.02em;
 }
 
 .us-subtitle {
   font-size: 0.875rem;
-  color: #94A3B8;
+  color: var(--text-secondary);
   margin: 0 0 32px 0;
   font-weight: 500;
 }
@@ -139,7 +138,7 @@
 
 .us-status-icon {
   font-size: 1.25rem;
-  color: #ef4444;
+  color: var(--accent-red);
 }
 
 .us-status-info {
@@ -151,14 +150,14 @@
 .us-status-title {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #ef4444;
+  color: var(--accent-red);
   letter-spacing: 0.05em;
 }
 
 .us-status-desc {
   font-size: 0.75rem;
   font-family: monospace;
-  color: #94A3B8;
+  color: var(--text-secondary);
 }
 
 .us-status-right {
@@ -168,15 +167,15 @@
 
 .us-scan-link {
   font-size: 0.75rem;
-  color: #64748B;
-  border-bottom: 1px dashed #64748B;
+  color: var(--text-muted);
+  border-bottom: 1px dashed var(--text-muted);
   cursor: pointer;
   transition: color 0.2s;
 }
 
 .us-scan-link:hover {
-  color: #94A3B8;
-  border-color: #94A3B8;
+  color: var(--text-secondary);
+  border-color: var(--text-secondary);
 }
 
 /* ── Form ── */
@@ -197,59 +196,59 @@
 .us-input-group label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--text-primary);
 }
 
 /* Antd override */
 .us-input.ant-input-affix-wrapper {
-  background: #1E2332 !important;
-  border: 1px solid #2C354A !important;
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-default) !important;
   border-radius: 8px;
   padding: 12px 16px;
   box-shadow: none !important;
 }
 
 .us-input.ant-input-affix-wrapper:focus-within {
-  border-color: #3B82F6 !important;
+  border-color: var(--accent-primary) !important;
 }
 
 .us-input .ant-input {
   background: transparent !important;
-  color: #fff !important;
+  color: var(--text-primary) !important;
   font-size: 1.25rem;
   letter-spacing: 3px;
 }
 
 .us-input .ant-input::placeholder {
-  color: #475569 !important;
+  color: var(--text-secondary) !important;
   font-size: 1rem;
   letter-spacing: normal;
 }
 
 .us-input .ant-input-password-icon {
-  color: #64748B !important;
+  color: var(--text-muted) !important;
   font-size: 1.2rem;
 }
 
 .us-input .ant-input-password-icon:hover {
-  color: #f1f5f9 !important;
+  color: var(--text-primary) !important;
 }
 
 .us-attempts {
   font-size: 0.75rem;
   font-family: monospace;
-  color: #64748B;
+  color: var(--text-muted);
   margin-bottom: 24px;
 }
 
 .us-attempts span {
-  color: #f1f5f9;
+  color: var(--text-primary);
 }
 
 .us-submit-btn {
   height: 48px !important;
   border-radius: 8px !important;
-  background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover)) !important;
   border: none !important;
   font-weight: 600 !important;
   font-size: 1rem !important;
@@ -259,7 +258,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #fff !important;
+  color: var(--text-primary) !important;
 }
 
 .us-submit-btn:hover {
@@ -281,12 +280,12 @@
 
 .us-first-time p {
   font-size: 0.875rem;
-  color: #64748B;
+  color: var(--text-muted);
   margin: 0;
 }
 
 .us-link {
-  color: #3B82F6;
+  color: var(--accent-primary);
   font-size: 0.9375rem;
   font-weight: 600;
   display: flex;
@@ -297,7 +296,7 @@
 }
 
 .us-link:hover {
-  color: #60A5FA;
+  color: var(--accent-primary-hover);
 }
 
 /* ── Footer ── */
@@ -306,7 +305,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px 32px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--border-default);
   width: 100%;
 }
 
@@ -314,7 +313,7 @@
 .us-network {
   font-size: 0.75rem;
   font-family: monospace;
-  color: #64748B;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   gap: 8px;

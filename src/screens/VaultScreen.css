@@ -3,8 +3,8 @@
   display: flex;
   height: 100vh;
   width: 100vw;
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   overflow: hidden;
 }
 
@@ -17,8 +17,9 @@
 /* ── Sidebar ── */
 .vault-sidebar {
   width: 260px;
-  background: #0a0f1c; /* Very dark */
-  border-right: 1px solid #1e293b;
+  background: var(--bg-secondary);
+  /* Very dark */
+  border-right: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -34,7 +35,7 @@
 .vs-logo {
   width: 32px;
   height: 32px;
-  background: #3b82f6;
+  background: var(--accent-primary);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -49,7 +50,7 @@
 }
 
 .vs-section-title {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -74,7 +75,7 @@
 }
 
 .vs-nav-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--border-subtle);
 }
 
 .vs-nav-item.active {
@@ -88,16 +89,16 @@
 }
 
 .vs-nav-count {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--border-default);
   padding: 2px 8px;
   border-radius: 12px;
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 .vs-footer {
   padding: 16px 20px;
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid var(--border-default);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -107,14 +108,14 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #1e293b;
+  background: var(--border-default);
 }
 
 /* ── List Column ── */
 .vault-list-col {
   width: 340px;
-  background: #0f172a;
-  border-right: 1px solid #1e293b;
+  background: var(--bg-primary);
+  border-right: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -122,25 +123,28 @@
 
 .vl-header {
   flex-shrink: 0;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid var(--border-default);
 }
 
 .vs-search-input.ant-input-affix-wrapper {
-  background: #1e293b;
+  background: var(--border-default);
   border: 1px solid transparent;
   border-radius: 8px;
 }
+
 .vs-search-input.ant-input-affix-wrapper:hover,
 .vs-search-input.ant-input-affix-wrapper-focused {
-  border-color: #3b82f6;
-  background: #1e293b;
+  border-color: var(--accent-primary);
+  background: var(--border-default);
 }
+
 .vs-search-input .ant-input {
   background: transparent;
-  color: #f8fafc;
+  color: var(--text-primary);
 }
+
 .vs-search-input .ant-input::placeholder {
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .vl-content {
@@ -163,12 +167,12 @@
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
-  background: rgba(255, 255, 255, 0.02);
+  background: transparent;
   border: 1px solid transparent;
 }
 
 .vl-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--border-subtle);
 }
 
 .vl-item.active {
@@ -195,7 +199,7 @@
 }
 
 .v-item-title {
-  color: #f8fafc;
+  color: var(--text-primary);
   font-weight: 500;
   font-size: 14px;
   white-space: nowrap;
@@ -204,7 +208,7 @@
 }
 
 .v-item-desc {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
@@ -217,7 +221,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #0f172a;
+  background: var(--bg-primary);
   min-width: 0;
 }
 
@@ -231,7 +235,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid transparent; 
+  border-bottom: 1px solid transparent;
   flex-shrink: 0;
 }
 
@@ -265,10 +269,11 @@
 }
 
 .vd-link {
-  color: #3b82f6;
+  color: var(--accent-primary);
   font-size: 14px;
   text-decoration: none;
 }
+
 .vd-link:hover {
   text-decoration: underline;
 }
@@ -279,7 +284,7 @@
 
 .vd-label {
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 600;
   letter-spacing: 1px;
   margin-bottom: 8px;
@@ -288,14 +293,14 @@
 .vd-input-box {
   display: flex;
   align-items: center;
-  background: #1e293b;
+  background: var(--border-default);
   border-radius: 8px;
   padding: 12px 16px;
   min-height: 52px;
 }
 
 .vd-notes-box {
-  background: #1e293b;
+  background: var(--border-default);
   border-radius: 8px;
   padding: 16px;
   color: #cbd5e1;
@@ -307,7 +312,7 @@
 
 .vd-input-text {
   flex: 1;
-  color: #f8fafc;
+  color: var(--text-primary);
   font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
@@ -315,10 +320,11 @@
 }
 
 .vd-copy-btn {
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
+
 .vd-copy-btn:hover {
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
 .td-mono {
@@ -330,7 +336,7 @@
   justify-content: space-between;
   margin-top: 48px;
   padding-top: 24px;
-  border-top: 1px solid #1e293b;
-  color: #64748b;
+  border-top: 1px solid var(--border-default);
+  color: var(--text-muted);
   font-size: 12px;
 }
