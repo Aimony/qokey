@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { Modal, Slider, Checkbox, Button, Input, Space, Typography, Progress, message } from 'antd'
+import { Modal, Slider, Checkbox, Button, Input, Space, Typography, Progress, message, Grid } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { CopyOutlined, CheckOutlined, ReloadOutlined } from '@ant-design/icons'
 
@@ -13,6 +13,9 @@ interface PasswordGeneratorProps {
 
 export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
   const { t } = useTranslation()
+  const { useBreakpoint } = Grid
+  const screens = useBreakpoint()
+  const isMobile = !screens.md
   const [password, setPassword] = useState('')
   const [length, setLength] = useState(20)
   const [uppercase, setUppercase] = useState(true)
@@ -87,8 +90,11 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
       onCancel={onClose}
       footer={null}
       centered
-      width={480}
-      styles={{ body: { paddingTop: '20px' } }}
+      width={isMobile ? '92%' : 480}
+      styles={{
+        mask: { backdropFilter: 'blur(4px)' },
+        body: { padding: isMobile ? '12px 16px' : '20px 24px' }
+      }}
     >
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
 

@@ -111,5 +111,15 @@
         "lbl_modified": "修改时间",
         "strong_indicator": "安全度高",
         "fallback_empty": "—"
+    },
+    "master_password": {
+        "title": "修改主密码",
+        "desc": "输入新主密码。这将使用新密码重新加密您的整个保险库。",
+        "ph_new": "新主密码",
+        "ph_confirm": "确认新主密码",
+        "btn_change": "确认修改",
+        "msg_req": "请输入新密码",
+        "msg_mismatch": "两次输入的密码不一致",
+        "msg_success": "主密码修改成功"
     }
 }

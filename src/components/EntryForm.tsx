@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Form, Input, Button, Space, Modal, Select } from 'antd'
+import { Form, Input, Button, Space, Modal, Select, Grid } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined, BlockOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from './PasswordGenerator'
@@ -32,6 +32,10 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
   const [form] = Form.useForm()
   const { t } = useTranslation()
   const [showGenerator, setShowGenerator] = useState(false)
+  const { useBreakpoint } = Grid
+  const screens = useBreakpoint()
+  const isMobile = !screens.md
+
   const [open, setOpen] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
@@ -64,7 +68,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
   return (
     <Modal
       title={
-        <span style={{ color: 'var(--text-primary)', fontSize: '1.25rem' }}>
+        <span style={{ color: 'var(--text-primary)', fontSize: isMobile ? '1.1rem' : '1.25rem' }}>
           {mode === 'add' ? t('form.title_add') : t('form.title_edit')}
         </span>
       }
@@ -72,13 +76,13 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
       onCancel={handleCancel}
       afterClose={handleAfterClose}
       footer={null}
-      width={500}
+      width={isMobile ? '92%' : 500}
       centered
       destroyOnClose
       styles={{
         mask: { backdropFilter: 'blur(4px)' },
-        body: { padding: '16px 24px' },
-        header: { borderBottom: 'none', padding: '24px 24px 0' }
+        body: { padding: isMobile ? '12px 16px' : '16px 24px' },
+        header: { borderBottom: 'none', padding: isMobile ? '16px 16px 0' : '24px 24px 0' }
       }}
     >
 

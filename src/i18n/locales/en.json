@@ -111,5 +111,15 @@
         "lbl_modified": "Modified",
         "strong_indicator": "Strong",
         "fallback_empty": "—"
+    },
+    "master_password": {
+        "title": "Change Master Password",
+        "desc": "Enter a new master password. This will re-encrypt your entire vault.",
+        "ph_new": "New master password",
+        "ph_confirm": "Confirm new password",
+        "btn_change": "Change Password",
+        "msg_req": "Please enter a new password",
+        "msg_mismatch": "Passwords do not match",
+        "msg_success": "Master password changed successfully"
     }
 }

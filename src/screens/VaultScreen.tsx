@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { message, Modal, Space, Input, Typography, Grid, Drawer } from 'antd'
 import { EntryForm } from '../components/EntryForm'
+import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from '../components/PasswordGenerator'
 import { VaultSidebar } from '../components/vault/VaultSidebar'
 import { VaultList } from '../components/vault/VaultList'
@@ -18,6 +19,7 @@ interface VaultScreenProps {
 
 export function VaultScreen({ onLocked }: VaultScreenProps) {
   const screens = useBreakpoint()
+  const { t } = useTranslation()
   // 优化断点判断：只要不是 md 以上就认为是移动端布局，确保极小宽度下也有 UI
   const isMobile = !screens.md
   const isTablet = screens.md && !screens.xl
@@ -157,11 +159,11 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
   const handleChangePassword = async () => {
     if (!newPassword) {
-      message.error('Please enter a new password')
+      message.error(t('master_password.msg_req'))
       return
     }
     if (newPassword !== confirmPassword) {
-      message.error('Passwords do not match')
+      message.error(t('master_password.msg_mismatch'))
       return
     }
 
@@ -169,7 +171,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     try {
       const passwordBytes = new TextEncoder().encode(newPassword)
       await invoke('change_master_password', { newPassword: Array.from(passwordBytes) })
-      message.success('Master password changed successfully')
+      message.success(t('master_password.msg_success'))
       setShowChangePassword(false)
       setNewPassword('')
       setConfirmPassword('')
@@ -212,9 +214,18 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
   }
 
   const sidebarProps = {
-    onAdd: () => setView('add'),
-    onOpenGenerator: () => setShowGenerator(true),
-    onChangePassword: () => setShowChangePassword(true),
+    onAdd: () => {
+      setView('add')
+      if (isMobile || isTablet) setShowMobileSidebar(false)
+    },
+    onOpenGenerator: () => {
+      setShowGenerator(true)
+      if (isMobile || isTablet) setShowMobileSidebar(false)
+    },
+    onChangePassword: () => {
+      setShowChangePassword(true)
+      if (isMobile || isTablet) setShowMobileSidebar(false)
+    },
     onLock: handleLock,
     activeTab: activeTab,
     setActiveTab: (tab: string) => {
@@ -227,7 +238,10 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       trash: entries.filter(e => e.trash).length,
     },
     folders: folders,
-    onAddFolder: handleAddFolder,
+    onAddFolder: () => {
+      handleAddFolder()
+      if (isMobile || isTablet) setShowMobileSidebar(false)
+    },
   }
 
   return (
@@ -274,7 +288,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}
 
       <Modal
-        title={<span style={{ color: 'var(--text-primary)' }}>Change Master Password</span>}
+        title={<span style={{ color: 'var(--text-primary)', fontSize: isMobile ? '1.1rem' : '1.25rem' }}>{t('master_password.title')}</span>}
         open={showChangePassword}
         onOk={handleChangePassword}
         onCancel={() => {
@@ -282,31 +296,36 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
           setNewPassword('')
           setConfirmPassword('')
         }}
-        okText="Change Password"
+        okText={t('master_password.btn_change')}
+        cancelText={t('common.cancel')}
         confirmLoading={changingPassword}
+        width={isMobile ? '92%' : 440}
+        centered
+        zIndex={1050}
         styles={{
           mask: { backdropFilter: 'blur(4px)' },
-          body: { padding: '20px 24px' },
-          header: { borderBottom: '1px solid var(--border-default)', padding: '20px 24px 0' }
+          body: { padding: isMobile ? '16px 20px' : '20px 24px' },
+          header: { borderBottom: 'none', padding: isMobile ? '16px 20px 0' : '20px 24px 0' }
         }}
         okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
       >
-        <Space direction="vertical" style={{ width: '100%' }}>
-          <Text style={{ color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
-            Enter a new master password. This will re-encrypt your entire vault.
+        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Text style={{ color: 'var(--text-secondary)', display: 'block' }}>
+            {t('master_password.desc')}
           </Text>
           <Input.Password
-            placeholder="New master password"
+            placeholder={t('master_password.ph_new')}
             size="large"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
+            visibilityToggle
           />
           <Input.Password
-            placeholder="Confirm new password"
+            placeholder={t('master_password.ph_confirm')}
             size="large"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            style={{ marginTop: '8px' }}
+            visibilityToggle
           />
         </Space>
       </Modal>
@@ -320,10 +339,13 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
           setNewFolderName('')
         }}
         okText="Create"
+        width={isMobile ? '92%' : 400}
+        centered
+        zIndex={1050}
         styles={{
           mask: { backdropFilter: 'blur(4px)' },
-          body: { padding: '20px 24px' },
-          header: { borderBottom: '1px solid var(--border-default)', padding: '20px 24px 0' }
+          body: { padding: isMobile ? '16px 20px' : '20px 24px' },
+          header: { borderBottom: 'none', padding: isMobile ? '16px 20px 0' : '20px 24px 0' }
         }}
         okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
       >
