@@ -64,7 +64,7 @@
         "item_title": "Title",
         "item_title_ph": "e.g. GitHub",
         "item_title_req": "Title is required",
-        "item_user": "Username / Email",
+        "item_user": "Username",
         "item_user_ph": "user@example.com",
         "item_pwd": "Password",
         "item_pwd_ph": "Enter password",

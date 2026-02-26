@@ -14,6 +14,8 @@ import {
     ReloadOutlined,
     ArrowLeftOutlined
 } from '@ant-design/icons'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { useTranslation } from 'react-i18next'
 import { EntryDetail } from '../../types'
 
@@ -127,7 +129,6 @@ export function VaultDetail({ entry, isActive, onEdit, onDelete, onFavoriteToggl
                     </div>
 
                     <div style={{ marginTop: '48px' }}>
-                        {/* USERNAME */}
                         <div className="vd-field-group">
                             <div className="vd-label">{t('detail.lbl_user')}</div>
                             <div className="vd-input-box">
@@ -138,6 +139,23 @@ export function VaultDetail({ entry, isActive, onEdit, onDelete, onFavoriteToggl
                                         type="text"
                                         icon={copied === 'username' ? <CheckOutlined style={{ color: 'var(--accent-green)' }} /> : <CopyOutlined />}
                                         onClick={() => handleCopy(entry.username, 'username')}
+                                        className="vd-copy-btn"
+                                    />
+                                )}
+                            </div>
+                        </div>
+
+                        {/* EMAIL */}
+                        <div className="vd-field-group">
+                            <div className="vd-label">{t('detail.lbl_email', 'Email')}</div>
+                            <div className="vd-input-box">
+                                <UserOutlined style={{ color: 'var(--text-muted)', marginRight: '12px' }} />
+                                <span className="vd-input-text">{entry.email || t('detail.fallback_empty')}</span>
+                                {entry.email && (
+                                    <Button
+                                        type="text"
+                                        icon={copied === 'email' ? <CheckOutlined style={{ color: 'var(--accent-green)' }} /> : <CopyOutlined />}
+                                        onClick={() => handleCopy(entry.email, 'email')}
                                         className="vd-copy-btn"
                                     />
                                 )}
@@ -181,12 +199,13 @@ export function VaultDetail({ entry, isActive, onEdit, onDelete, onFavoriteToggl
 
 
 
-                        {/* NOTES */}
                         {entry.notes && (
                             <div className="vd-field-group">
                                 <div className="vd-label">{t('detail.lbl_notes')}</div>
                                 <div className="vd-notes-box">
-                                    {entry.notes}
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                        {entry.notes}
+                                    </ReactMarkdown>
                                 </div>
                             </div>
                         )}

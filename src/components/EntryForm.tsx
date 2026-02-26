@@ -10,6 +10,7 @@ interface EntryFormProps {
   onSubmit: (data: {
     title: string
     username: string
+    email: string
     password: string
     url?: string
     notes?: string
@@ -19,6 +20,7 @@ interface EntryFormProps {
   initial?: {
     title?: string
     username?: string
+    email?: string
     password?: string
     url?: string
     notes?: string
@@ -53,6 +55,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
       await onSubmit({
         title: values.title.trim(),
         username: (values.username || '').trim(),
+        email: (values.email || '').trim(),
         password: values.password,
         url: (values.url || '').trim() || undefined,
         notes: (values.notes || '').trim() || undefined,
@@ -89,7 +92,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
       <Form
         form={form}
         layout="vertical"
-        initialValues={initial || { title: '', username: '', password: '', url: '', notes: '' }}
+        initialValues={initial || { title: '', username: '', email: '', password: '', url: '', notes: '' }}
         onFinish={handleSubmit}
         className="ef-form-antd"
       >
@@ -110,19 +113,30 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           />
         </Form.Item>
 
-        <Form.Item
-          label={t('form.item_pwd')}
-          name="password"
-          rules={[{ required: true, message: t('form.item_pwd_req') }]}
-        >
+        <Form.Item label={t('form.item_email', 'Email')} name="email">
+          <Input
+            placeholder={t('form.item_email_ph', 'Enter email')}
+            size="large"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </Form.Item>
+
+        <Form.Item label={t('form.item_pwd')} required>
           <Space.Compact style={{ width: '100%' }}>
-            <Input.Password
-              placeholder={t('form.item_pwd_ph')}
-              size="large"
-              autoComplete="new-password"
-              spellCheck={false}
-              iconRender={(visible) => (visible ? <EyeOutlined /> : <EyeInvisibleOutlined />)}
-            />
+            <Form.Item
+              name="password"
+              noStyle
+              rules={[{ required: true, message: t('form.item_pwd_req') }]}
+            >
+              <Input.Password
+                placeholder={t('form.item_pwd_ph')}
+                size="large"
+                autoComplete="new-password"
+                spellCheck={false}
+                iconRender={(visible) => (visible ? <EyeOutlined /> : <EyeInvisibleOutlined />)}
+              />
+            </Form.Item>
             <Button
               size="large"
               type="primary"

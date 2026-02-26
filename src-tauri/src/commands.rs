@@ -31,6 +31,7 @@ pub struct EntryMeta {
     pub id: String,
     pub title: String,
     pub username: String,
+    pub email: String,
     pub url: Option<String>,
     pub favorite: bool,
     pub trash: bool,
@@ -45,6 +46,7 @@ pub struct EntryDetail {
     pub id: String,
     pub title: String,
     pub username: String,
+    pub email: String,
     pub password: String,
     pub url: Option<String>,
     pub notes: Option<String>,
@@ -60,6 +62,7 @@ pub struct EntryDetail {
 pub struct EntryInput {
     pub title: String,
     pub username: String,
+    pub email: String,
     pub password: String,
     pub url: Option<String>,
     pub notes: Option<String>,
@@ -132,6 +135,7 @@ pub fn list_entries(state: State<'_, AppState>) -> Result<Vec<EntryMeta>, String
         id: e.id.clone(),
         title: e.title.clone(),
         username: e.username.clone(),
+        email: e.email.clone(),
         url: e.url.clone(),
         favorite: e.favorite,
         trash: e.trash,
@@ -154,6 +158,7 @@ pub fn get_entry(id: String, state: State<'_, AppState>) -> Result<EntryDetail, 
         id: entry.id.clone(),
         title: entry.title.clone(),
         username: entry.username.clone(),
+        email: entry.email.clone(),
         password: entry.password.clone(),
         url: entry.url.clone(),
         notes: entry.notes.clone(),
@@ -182,6 +187,7 @@ pub fn add_entry(input: EntryInput, state: State<'_, AppState>) -> Result<String
         id: id.clone(),
         title: input.title,
         username: input.username,
+        email: input.email,
         password: input.password,
         url: input.url,
         notes: input.notes,
@@ -215,6 +221,7 @@ pub fn update_entry(id: String, input: EntryInput, state: State<'_, AppState>) -
 
     entry.title = input.title;
     entry.username = input.username;
+    entry.email = input.email;
     entry.password = input.password;
     entry.url = input.url;
     entry.notes = input.notes;

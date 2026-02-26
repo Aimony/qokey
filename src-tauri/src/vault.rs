@@ -35,12 +35,16 @@ pub struct VaultEntry {
     pub trash: bool,
     #[serde(default)]
     pub folder_id: Option<String>,
+    // 追加到末尾，兼容旧版本文件（第一次生成的不受影响）
+    #[serde(default)]
+    pub email: String,
 }
 
 impl Drop for VaultEntry {
     fn drop(&mut self) {
         self.password.zeroize();
         self.username.zeroize();
+        self.email.zeroize();
     }
 }
 

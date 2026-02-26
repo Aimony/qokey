@@ -2,6 +2,7 @@ export interface EntryMeta {
     id: string
     title: string
     username: string
+    email: string
     url: string | null
     favorite: boolean
     trash: boolean

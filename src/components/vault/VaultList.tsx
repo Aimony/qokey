@@ -44,6 +44,7 @@ export function VaultList({
     const filtered = entries.filter((e) =>
         e.title.toLowerCase().includes(search.toLowerCase()) ||
         e.username.toLowerCase().includes(search.toLowerCase()) ||
+        e.email.toLowerCase().includes(search.toLowerCase()) ||
         (e.url && e.url.toLowerCase().includes(search.toLowerCase()))
     )
 
@@ -107,7 +108,7 @@ export function VaultList({
                                     </div>
                                     <div className="v-item-info">
                                         <span className="v-item-title">{entry.title}</span>
-                                        <span className="v-item-desc">{entry.username || '—'}</span>
+                                        <span className="v-item-desc">{entry.username || entry.email || '—'}</span>
                                     </div>
                                 </div>
                             );

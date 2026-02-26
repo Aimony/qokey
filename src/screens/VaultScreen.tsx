@@ -377,6 +377,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
               ? {
                 title: selectedEntry.title,
                 username: selectedEntry.username,
+                email: selectedEntry.email,
                 password: selectedEntry.password,
                 url: selectedEntry.url || undefined,
                 notes: selectedEntry.notes || undefined,

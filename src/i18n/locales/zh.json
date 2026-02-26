@@ -64,7 +64,7 @@
         "item_title": "标题",
         "item_title_ph": "例如: GitHub",
         "item_title_req": "必须填写标题",
-        "item_user": "用户名 / 邮箱",
+        "item_user": "用户名",
         "item_user_ph": "user@example.com",
         "item_pwd": "密码",
         "item_pwd_ph": "输入密码...",
