@@ -6,7 +6,7 @@ import { PasswordGenerator } from '../components/PasswordGenerator'
 import { VaultSidebar } from '../components/vault/VaultSidebar'
 import { VaultList } from '../components/vault/VaultList'
 import { VaultDetail } from '../components/vault/VaultDetail'
-import { EntryMeta, EntryDetail } from '../types'
+import { EntryMeta, EntryDetail, VaultFolder } from '../types'
 import './VaultScreen.css'
 
 const { Content } = Layout
@@ -18,6 +18,7 @@ interface VaultScreenProps {
 
 export function VaultScreen({ onLocked }: VaultScreenProps) {
   const [entries, setEntries] = useState<EntryMeta[]>([])
+  const [folders, setFolders] = useState<VaultFolder[]>([])
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedEntry, setSelectedEntry] = useState<EntryDetail | null>(null)
@@ -28,20 +29,26 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [changingPassword, setChangingPassword] = useState(false)
   const [activeTab, setActiveTab] = useState('all')
+  const [showAddFolder, setShowAddFolder] = useState(false)
+  const [newFolderName, setNewFolderName] = useState('')
 
-  const loadEntries = useCallback(async () => {
+  const loadData = useCallback(async () => {
     try {
-      const result = await invoke<EntryMeta[]>('list_entries')
-      setEntries(result)
+      const [entriesRes, foldersRes] = await Promise.all([
+        invoke<EntryMeta[]>('list_entries'),
+        invoke<VaultFolder[]>('get_folders')
+      ])
+      setEntries(entriesRes)
+      setFolders(foldersRes)
     } catch (e) {
-      console.error('Failed to load entries:', e)
-      message.error('Failed to load entries')
+      console.error('Failed to load data:', e)
+      message.error('Failed to load data')
     }
   }, [])
 
   useEffect(() => {
-    loadEntries()
-  }, [loadEntries])
+    loadData()
+  }, [loadData])
 
   const handleSelect = async (id: string) => {
     if (selectedId === id) {
@@ -62,14 +69,46 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
   const handleDelete = async (id: string) => {
     try {
-      await invoke('delete_entry', { id })
+      // Check if already in trash
+      const entry = entries.find(e => e.id === id)
+      if (entry?.trash) {
+        await invoke('delete_entry', { id })
+        message.success('Entry permanently deleted')
+      } else {
+        await invoke('move_to_trash', { id })
+        message.success('Entry moved to trash')
+      }
       setSelectedId(null)
       setSelectedEntry(null)
-      message.success('Entry deleted')
-      await loadEntries()
+      await loadData()
     } catch (e) {
-      console.error('Failed to delete entry:', e)
+      console.error('Failed to delete/move to trash entry:', e)
       message.error('Failed to delete entry')
+    }
+  }
+
+  const handleFavoriteToggle = async (id: string) => {
+    try {
+      await invoke('toggle_favorite', { id })
+      if (selectedId === id && selectedEntry) {
+        setSelectedEntry({ ...selectedEntry, favorite: !selectedEntry.favorite })
+      }
+      await loadData()
+    } catch (e) {
+      message.error('Failed to update favorite status')
+    }
+  }
+
+  const handleRestore = async (id: string) => {
+    try {
+      await invoke('restore_from_trash', { id })
+      if (selectedId === id && selectedEntry) {
+        setSelectedEntry({ ...selectedEntry, trash: false })
+      }
+      await loadData()
+      message.success('Entry restored')
+    } catch (e) {
+      message.error('Failed to restore entry')
     }
   }
 
@@ -87,7 +126,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       await invoke('add_entry', { input: data })
       setView('list')
       message.success('Entry added')
-      await loadEntries()
+      await loadData()
     } catch (e) {
       console.error('Failed to add entry:', e)
       message.error('Failed to add entry')
@@ -102,7 +141,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       setSelectedId(null)
       setSelectedEntry(null)
       message.success('Entry updated')
-      await loadEntries()
+      await loadData()
     } catch (e) {
       console.error('Failed to update entry:', e)
       message.error('Failed to update entry')
@@ -159,6 +198,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
           >
             <EntryForm
               mode={view}
+              folders={folders.map(f => ({ label: f.name, value: f.id }))}
               initial={
                 view === 'edit' && selectedEntry
                   ? {
@@ -166,9 +206,12 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
                     username: selectedEntry.username,
                     password: selectedEntry.password,
                     url: selectedEntry.url || undefined,
-                    notes: selectedEntry.notes || undefined
+                    notes: selectedEntry.notes || undefined,
+                    folder_id: selectedEntry.folder_id || undefined
                   }
-                  : undefined
+                  : {
+                    folder_id: (activeTab !== 'all' && activeTab !== 'favorites' && activeTab !== 'trash') ? activeTab : undefined
+                  }
               }
               onSubmit={view === 'add' ? handleAddSubmit : handleEditSubmit}
               onCancel={() => setView('list')}
@@ -177,6 +220,34 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         </Content>
       </Layout>
     )
+  }
+
+  // Filter entries based on activeTab
+  let visibleEntries = entries.filter(e => !e.trash) // default for all
+  if (activeTab === 'trash') {
+    visibleEntries = entries.filter(e => e.trash)
+  } else if (activeTab === 'favorites') {
+    visibleEntries = entries.filter(e => e.favorite && !e.trash)
+  } else if (activeTab !== 'all') {
+    // it's a folder id
+    visibleEntries = entries.filter(e => e.folder_id === activeTab && !e.trash)
+  }
+
+  const handleAddFolder = () => {
+    setShowAddFolder(true)
+  }
+
+  const submitAddFolder = async () => {
+    if (!newFolderName.trim()) return
+    try {
+      await invoke('add_folder', { name: newFolderName.trim() })
+      await loadData()
+      message.success('Folder created')
+      setShowAddFolder(false)
+      setNewFolderName('')
+    } catch (e) {
+      message.error('Failed to create folder')
+    }
   }
 
   return (
@@ -188,10 +259,17 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         onLock={handleLock}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        counts={{
+          all: entries.filter(e => !e.trash).length,
+          favorites: entries.filter(e => e.favorite && !e.trash).length,
+          trash: entries.filter(e => e.trash).length,
+        }}
+        folders={folders}
+        onAddFolder={handleAddFolder}
       />
       <div className="vs-main">
         <VaultList
-          entries={entries}
+          entries={visibleEntries}
           search={search}
           setSearch={setSearch}
           selectedId={selectedId}
@@ -202,6 +280,8 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             entry={selectedEntry}
             onEdit={() => setView('edit')}
             onDelete={handleDelete}
+            onFavoriteToggle={handleFavoriteToggle}
+            onRestore={handleRestore}
           />
         ) : (
           <div className="vault-detail-col empty" data-tauri-drag-region>
@@ -247,6 +327,34 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+          />
+        </Space>
+      </Modal>
+
+      <Modal
+        title={<span style={{ color: '#f1f5f9' }}>New Folder</span>}
+        open={showAddFolder}
+        onOk={submitAddFolder}
+        onCancel={() => {
+          setShowAddFolder(false)
+          setNewFolderName('')
+        }}
+        okText="Create"
+        styles={{
+          mask: { backdropFilter: 'blur(4px)' },
+          body: { background: '#111827' },
+          header: { background: '#111827', borderBottom: '1px solid #1f2937' }
+        }}
+        okButtonProps={{ style: { background: '#6366f1' } }}
+      >
+        <Space direction="vertical" style={{ width: '100%', padding: '20px 0' }}>
+          <Input
+            placeholder="Folder Name"
+            size="large"
+            value={newFolderName}
+            onChange={(e) => setNewFolderName(e.target.value)}
+            style={{ background: '#1f2937', borderColor: '#374151', color: '#fff' }}
+            autoFocus
           />
         </Space>
       </Modal>

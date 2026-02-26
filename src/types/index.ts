@@ -3,6 +3,9 @@ export interface EntryMeta {
     title: string
     username: string
     url: string | null
+    favorite: boolean
+    trash: boolean
+    folder_id: string | null
     created_at: number
     updated_at: number
 }
@@ -10,4 +13,10 @@ export interface EntryMeta {
 export interface EntryDetail extends EntryMeta {
     password: string
     notes: string | null
+}
+
+export interface VaultFolder {
+    id: string
+    name: string
+    icon: string | null
 }

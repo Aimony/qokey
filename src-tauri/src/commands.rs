@@ -32,6 +32,9 @@ pub struct EntryMeta {
     pub title: String,
     pub username: String,
     pub url: Option<String>,
+    pub favorite: bool,
+    pub trash: bool,
+    pub folder_id: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -45,6 +48,9 @@ pub struct EntryDetail {
     pub password: String,
     pub url: Option<String>,
     pub notes: Option<String>,
+    pub favorite: bool,
+    pub trash: bool,
+    pub folder_id: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -57,6 +63,8 @@ pub struct EntryInput {
     pub password: String,
     pub url: Option<String>,
     pub notes: Option<String>,
+    pub favorite: Option<bool>,
+    pub folder_id: Option<String>,
 }
 
 // ─── Tauri Commands ───────────────────────────────────────────────
@@ -125,6 +133,9 @@ pub fn list_entries(state: State<'_, AppState>) -> Result<Vec<EntryMeta>, String
         title: e.title.clone(),
         username: e.username.clone(),
         url: e.url.clone(),
+        favorite: e.favorite,
+        trash: e.trash,
+        folder_id: e.folder_id.clone(),
         created_at: e.created_at,
         updated_at: e.updated_at,
     }).collect())
@@ -146,6 +157,9 @@ pub fn get_entry(id: String, state: State<'_, AppState>) -> Result<EntryDetail, 
         password: entry.password.clone(),
         url: entry.url.clone(),
         notes: entry.notes.clone(),
+        favorite: entry.favorite,
+        trash: entry.trash,
+        folder_id: entry.folder_id.clone(),
         created_at: entry.created_at,
         updated_at: entry.updated_at,
     })
@@ -171,6 +185,9 @@ pub fn add_entry(input: EntryInput, state: State<'_, AppState>) -> Result<String
         password: input.password,
         url: input.url,
         notes: input.notes,
+        favorite: input.favorite.unwrap_or(false),
+        trash: false,
+        folder_id: input.folder_id,
         created_at: now,
         updated_at: now,
     };
@@ -201,6 +218,10 @@ pub fn update_entry(id: String, input: EntryInput, state: State<'_, AppState>) -
     entry.password = input.password;
     entry.url = input.url;
     entry.notes = input.notes;
+    if let Some(fav) = input.favorite {
+        entry.favorite = fav;
+    }
+    entry.folder_id = input.folder_id;
     entry.updated_at = now;
 
     vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
@@ -274,3 +295,116 @@ pub fn change_master_password(new_password: Vec<u8>, state: State<'_, AppState>)
 
     Ok(())
 }
+
+/// Toggle favorite status of an entry
+#[tauri::command]
+pub fn toggle_favorite(id: String, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let entry = vs.data.entries.iter_mut().find(|e| e.id == id).ok_or("Entry not found")?;
+    entry.favorite = !entry.favorite;
+    
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs() as i64;
+    entry.updated_at = now;
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(())
+}
+
+/// Move an entry to trash
+#[tauri::command]
+pub fn move_to_trash(id: String, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let entry = vs.data.entries.iter_mut().find(|e| e.id == id).ok_or("Entry not found")?;
+    entry.trash = true;
+    
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs() as i64;
+    entry.updated_at = now;
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(())
+}
+
+/// Restore an entry from trash
+#[tauri::command]
+pub fn restore_from_trash(id: String, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let entry = vs.data.entries.iter_mut().find(|e| e.id == id).ok_or("Entry not found")?;
+    entry.trash = false;
+    
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs() as i64;
+    entry.updated_at = now;
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(())
+}
+
+/// Empty trash
+#[tauri::command]
+pub fn empty_trash(state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    vs.data.entries.retain(|e| !e.trash);
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(())
+}
+
+use crate::vault::VaultFolder;
+
+/// Get folders
+#[tauri::command]
+pub fn get_folders(state: State<'_, AppState>) -> Result<Vec<VaultFolder>, String> {
+    let vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_ref().ok_or("Vault is locked")?;
+    Ok(vs.data.folders.clone())
+}
+
+/// Add folder
+#[tauri::command]
+pub fn add_folder(name: String, state: State<'_, AppState>) -> Result<VaultFolder, String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let id = uuid::Uuid::new_v4().to_string();
+    let folder = VaultFolder {
+        id: id.clone(),
+        name,
+        icon: None,
+    };
+    vs.data.folders.push(folder.clone());
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(folder)
+}
+
+/// Delete folder
+#[tauri::command]
+pub fn delete_folder(id: String, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    vs.data.folders.retain(|f| f.id != id);
+    
+    for entry in &mut vs.data.entries {
+        if entry.folder_id.as_deref() == Some(id.as_str()) {
+            entry.folder_id = None;
+        }
+    }
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(())
+}
+

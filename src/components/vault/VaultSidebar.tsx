@@ -21,6 +21,9 @@ interface VaultSidebarProps {
     onLock: () => void
     activeTab: string
     setActiveTab: (tab: string) => void
+    counts: { all: number, favorites: number, trash: number }
+    folders: { id: string, name: string, icon: string | null }[]
+    onAddFolder: () => void
 }
 
 export function VaultSidebar({
@@ -30,6 +33,9 @@ export function VaultSidebar({
     onLock,
     activeTab,
     setActiveTab,
+    counts,
+    folders,
+    onAddFolder,
 }: VaultSidebarProps) {
     const settingsMenu: MenuProps['items'] = [
         {
@@ -57,15 +63,9 @@ export function VaultSidebar({
     ]
 
     const navItems = [
-        { id: 'all', icon: <AppstoreFilled />, label: 'All Items', count: 42, color: '#6366f1' },
-        { id: 'favorites', icon: <StarFilled />, label: 'Favorites', count: 0, color: '#94a3b8' },
-        { id: 'trash', icon: <DeleteFilled />, label: 'Trash', count: 0, color: '#94a3b8' },
-    ]
-
-    const folders = [
-        { id: 'work', icon: <FolderFilled />, label: 'Work' },
-        { id: 'personal', icon: <FolderFilled />, label: 'Personal' },
-        { id: 'finance', icon: <FolderFilled />, label: 'Finance' },
+        { id: 'all', icon: <AppstoreFilled />, label: 'All Items', count: counts.all, color: '#6366f1' },
+        { id: 'favorites', icon: <StarFilled />, label: 'Favorites', count: counts.favorites, color: '#94a3b8' },
+        { id: 'trash', icon: <DeleteFilled />, label: 'Trash', count: counts.trash, color: '#94a3b8' },
     ]
 
     return (
@@ -128,6 +128,9 @@ export function VaultSidebar({
                                 </span>
                                 <span className="vs-nav-label">{item.label}</span>
                             </div>
+                            {item.id !== 'all' && item.count > 0 && (
+                                <div className="vs-nav-count">{item.count}</div>
+                            )}
                             {item.id === 'all' && (
                                 <div className="vs-nav-count">{item.count}</div>
                             )}
@@ -138,17 +141,20 @@ export function VaultSidebar({
 
             {/* Folders Nav */}
             <div className="vs-section" style={{ flex: 1 }}>
-                <div className="vs-section-title">FOLDERS</div>
+                <div className="vs-section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>FOLDERS</span>
+                    <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} style={{ color: '#64748b' }} />
+                </div>
                 <div className="vs-nav-items">
                     {folders.map((item) => (
                         <div
                             key={item.id}
-                            className={`vs-nav-item`}
-                            onClick={() => { }}
+                            className={`vs-nav-item ${activeTab === item.id ? 'active' : ''}`}
+                            onClick={() => setActiveTab(item.id)}
                         >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <span style={{ color: '#94a3b8' }}>{item.icon}</span>
-                                <span className="vs-nav-label">{item.label}</span>
+                                <span style={{ color: activeTab === item.id ? '#3b82f6' : '#94a3b8' }}><FolderFilled /></span>
+                                <span className="vs-nav-label" style={{ color: activeTab === item.id ? '#f8fafc' : '#94a3b8' }}>{item.name}</span>
                             </div>
                         </div>
                     ))}

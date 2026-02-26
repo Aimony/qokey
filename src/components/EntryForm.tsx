@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Form, Input, Button, Space, Typography } from 'antd'
+import { Form, Input, Button, Space, Typography, Select } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined, BlockOutlined } from '@ant-design/icons'
 import { PasswordGenerator } from './PasswordGenerator'
 import './EntryForm.css'
@@ -14,19 +14,22 @@ interface EntryFormProps {
     password: string
     url?: string
     notes?: string
+    folder_id?: string
   }) => void
   onCancel: () => void
   initial?: {
-    title: string
-    username: string
-    password: string
+    title?: string
+    username?: string
+    password?: string
     url?: string
     notes?: string
+    folder_id?: string
   }
+  folders?: { label: string; value: string }[]
   mode: 'add' | 'edit'
 }
 
-export function EntryForm({ onSubmit, onCancel, initial, mode }: EntryFormProps) {
+export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryFormProps) {
   const [form] = Form.useForm()
   const [showGenerator, setShowGenerator] = useState(false)
 
@@ -36,7 +39,8 @@ export function EntryForm({ onSubmit, onCancel, initial, mode }: EntryFormProps)
       username: (values.username || '').trim(),
       password: values.password,
       url: (values.url || '').trim() || undefined,
-      notes: (values.notes || '').trim() || undefined
+      notes: (values.notes || '').trim() || undefined,
+      folder_id: values.folder_id || undefined
     })
   }
 
@@ -110,6 +114,17 @@ export function EntryForm({ onSubmit, onCancel, initial, mode }: EntryFormProps)
             spellCheck={false}
           />
         </Form.Item>
+
+        {folders && folders.length > 0 && (
+          <Form.Item label="Folder" name="folder_id">
+            <Select
+              allowClear
+              placeholder="Select folder..."
+              options={folders}
+              size="large"
+            />
+          </Form.Item>
+        )}
 
         <Form.Item style={{ marginBottom: 0, marginTop: 24, textAlign: 'right' }}>
           <Space>

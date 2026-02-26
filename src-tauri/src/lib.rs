@@ -27,6 +27,13 @@ pub fn run() {
             commands::delete_entry,
             commands::generate_password,
             commands::change_master_password,
+            commands::toggle_favorite,
+            commands::move_to_trash,
+            commands::restore_from_trash,
+            commands::empty_trash,
+            commands::get_folders,
+            commands::add_folder,
+            commands::delete_folder,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

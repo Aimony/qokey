@@ -29,6 +29,12 @@ pub struct VaultEntry {
     pub notes: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
+    #[serde(default)]
+    pub favorite: bool,
+    #[serde(default)]
+    pub trash: bool,
+    #[serde(default)]
+    pub folder_id: Option<String>,
 }
 
 impl Drop for VaultEntry {
@@ -38,10 +44,28 @@ impl Drop for VaultEntry {
     }
 }
 
+/// A custom folder in the vault
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VaultFolder {
+    pub id: String,
+    pub name: String,
+    pub icon: Option<String>,
+}
+
 /// The decrypted vault data held in memory
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VaultData {
     pub entries: Vec<VaultEntry>,
+    #[serde(default = "default_folders")]
+    pub folders: Vec<VaultFolder>,
+}
+
+fn default_folders() -> Vec<VaultFolder> {
+    vec![
+        VaultFolder { id: "work".to_string(), name: "Work".to_string(), icon: None },
+        VaultFolder { id: "personal".to_string(), name: "Personal".to_string(), icon: None },
+        VaultFolder { id: "finance".to_string(), name: "Finance".to_string(), icon: None },
+    ]
 }
 
 impl Drop for VaultData {
@@ -54,6 +78,11 @@ impl VaultData {
     pub fn new() -> Self {
         Self {
             entries: Vec::new(),
+            folders: vec![
+                VaultFolder { id: "work".to_string(), name: "Work".to_string(), icon: None },
+                VaultFolder { id: "personal".to_string(), name: "Personal".to_string(), icon: None },
+                VaultFolder { id: "finance".to_string(), name: "Finance".to_string(), icon: None },
+            ],
         }
     }
 }

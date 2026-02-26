@@ -10,8 +10,9 @@ import {
     ArrowsAltOutlined,
     UserOutlined,
     KeyOutlined,
-    ClockCircleOutlined,
-    LinkOutlined
+    StarOutlined,
+    StarFilled,
+    ReloadOutlined
 } from '@ant-design/icons'
 import { EntryDetail } from '../../types'
 
@@ -21,6 +22,8 @@ interface VaultDetailProps {
     entry: EntryDetail | null
     onEdit: () => void
     onDelete: (id: string) => void
+    onFavoriteToggle: (id: string) => void
+    onRestore: (id: string) => void
 }
 
 const getInitial = (title: string) => title.charAt(0).toUpperCase()
@@ -41,7 +44,7 @@ const getAccentColor = (title: string) => {
     return colors[Math.abs(hash) % colors.length]
 }
 
-export function VaultDetail({ entry, onEdit, onDelete }: VaultDetailProps) {
+export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onRestore }: VaultDetailProps) {
     const [showPassword, setShowPassword] = useState(false)
     const [copied, setCopied] = useState<string | null>(null)
 
@@ -78,11 +81,24 @@ export function VaultDetail({ entry, onEdit, onDelete }: VaultDetailProps) {
             <div className="vd-topbar">
                 <Button type="text" icon={<ArrowsAltOutlined />} style={{ color: '#94a3b8' }} />
                 <Space>
-                    <Button type="text" icon={<EditOutlined />} onClick={onEdit} style={{ color: '#94a3b8' }}>
-                        Edit
-                    </Button>
+                    <Button
+                        type="text"
+                        icon={entry.favorite ? <StarFilled style={{ color: '#eab308' }} /> : <StarOutlined />}
+                        onClick={() => onFavoriteToggle(entry.id)}
+                        style={{ color: entry.favorite ? '#eab308' : '#94a3b8' }}
+                    />
+                    {!entry.trash && (
+                        <Button type="text" icon={<EditOutlined />} onClick={onEdit} style={{ color: '#94a3b8' }}>
+                            Edit
+                        </Button>
+                    )}
+                    {entry.trash && (
+                        <Button type="text" icon={<ReloadOutlined />} onClick={() => onRestore(entry.id)} style={{ color: '#10b981' }}>
+                            Restore
+                        </Button>
+                    )}
                     <Button type="text" icon={<DeleteOutlined />} onClick={() => onDelete(entry.id)} style={{ color: '#ef4444' }}>
-
+                        {entry.trash ? 'Delete Permanently' : 'Trash'}
                     </Button>
                 </Space>
             </div>
