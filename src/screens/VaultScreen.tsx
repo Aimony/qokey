@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { message, Modal, Space, Input, Typography } from 'antd'
+import { message, Modal, Space, Input, Typography, Grid, Drawer } from 'antd'
 import { EntryForm } from '../components/EntryForm'
 import { PasswordGenerator } from '../components/PasswordGenerator'
 import { VaultSidebar } from '../components/vault/VaultSidebar'
@@ -10,12 +10,19 @@ import { EntryMeta, EntryDetail, VaultFolder } from '../types'
 import './VaultScreen.css'
 
 const { Text } = Typography
+const { useBreakpoint } = Grid
 
 interface VaultScreenProps {
   onLocked: () => void
 }
 
 export function VaultScreen({ onLocked }: VaultScreenProps) {
+  const screens = useBreakpoint()
+  // 优化断点判断：只要不是 md 以上就认为是移动端布局，确保极小宽度下也有 UI
+  const isMobile = !screens.md
+  const isTablet = screens.md && !screens.xl
+  const isDesktop = screens.xl
+
   const [entries, setEntries] = useState<EntryMeta[]>([])
   const [folders, setFolders] = useState<VaultFolder[]>([])
   const [search, setSearch] = useState('')
@@ -30,6 +37,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
   const [activeTab, setActiveTab] = useState('all')
   const [showAddFolder, setShowAddFolder] = useState(false)
   const [newFolderName, setNewFolderName] = useState('')
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false)
 
   const loadData = useCallback(async () => {
     try {
@@ -203,23 +211,44 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     }
   }
 
+  const sidebarProps = {
+    onAdd: () => setView('add'),
+    onOpenGenerator: () => setShowGenerator(true),
+    onChangePassword: () => setShowChangePassword(true),
+    onLock: handleLock,
+    activeTab: activeTab,
+    setActiveTab: (tab: string) => {
+      setActiveTab(tab)
+      if (isMobile || isTablet) setShowMobileSidebar(false)
+    },
+    counts: {
+      all: entries.filter(e => !e.trash).length,
+      favorites: entries.filter(e => e.favorite && !e.trash).length,
+      trash: entries.filter(e => e.trash).length,
+    },
+    folders: folders,
+    onAddFolder: handleAddFolder,
+  }
+
   return (
-    <div className="vault-screen-wrapper">
-      <VaultSidebar
-        onAdd={() => setView('add')}
-        onOpenGenerator={() => setShowGenerator(true)}
-        onChangePassword={() => setShowChangePassword(true)}
-        onLock={handleLock}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        counts={{
-          all: entries.filter(e => !e.trash).length,
-          favorites: entries.filter(e => e.favorite && !e.trash).length,
-          trash: entries.filter(e => e.trash).length,
-        }}
-        folders={folders}
-        onAddFolder={handleAddFolder}
-      />
+    <div className={`vault-screen-wrapper ${isMobile ? 'is-mobile' : ''} ${isTablet ? 'is-tablet' : ''} ${isDesktop ? 'is-desktop' : ''}`}>
+      {/* Inline Sidebar for Desktop */}
+      <div className="vs-sidebar-container">
+        <VaultSidebar {...sidebarProps} />
+      </div>
+
+      {/* Drawer for Mobile/Tablet */}
+      <Drawer
+        placement="left"
+        closable={false}
+        onClose={() => setShowMobileSidebar(false)}
+        open={showMobileSidebar && !isDesktop}
+        width={260}
+        styles={{ body: { padding: 0, background: 'var(--bg-secondary)' } }}
+      >
+        <VaultSidebar {...sidebarProps} />
+      </Drawer>
+
       <div className="vs-main">
         <VaultList
           entries={visibleEntries}
@@ -227,20 +256,19 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
           setSearch={setSearch}
           selectedId={selectedId}
           onSelect={handleSelect}
+          onToggleSidebar={() => setShowMobileSidebar(true)}
+          showMenuButton={!isDesktop}
         />
-        {selectedId ? (
-          <VaultDetail
-            entry={selectedEntry}
-            onEdit={() => setView('edit')}
-            onDelete={handleDelete}
-            onFavoriteToggle={handleFavoriteToggle}
-            onRestore={handleRestore}
-          />
-        ) : (
-          <div className="vault-detail-col empty" data-tauri-drag-region>
-            <div style={{ color: 'var(--text-muted)' }}>Select an entry to view details</div>
-          </div>
-        )}
+
+        <VaultDetail
+          entry={selectedEntry}
+          isActive={!!selectedId}
+          onEdit={() => setView('edit')}
+          onDelete={handleDelete}
+          onFavoriteToggle={handleFavoriteToggle}
+          onRestore={handleRestore}
+          onBack={isMobile ? () => setSelectedId(null) : undefined}
+        />
       </div>
 
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}

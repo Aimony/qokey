@@ -14,8 +14,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 32px;
+  padding: 16px 32px;
   width: 100%;
+}
+
+.us-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.us-action-btn {
+  color: var(--text-secondary) !important;
 }
 
 .us-brand {
@@ -96,6 +105,11 @@
   justify-content: center;
   margin-bottom: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.us-lock-icon {
+  font-size: 24px;
+  color: #94A3B8;
 }
 
 .us-title {
@@ -317,4 +331,75 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .us-header {
+    padding: 12px 20px;
+  }
+
+  .us-brand-text {
+    font-size: 1.1rem;
+  }
+
+  .us-main {
+    padding: 16px;
+    padding-top: 4vh;
+  }
+
+  .us-unlock-box {
+    max-width: 100%;
+  }
+
+  .us-title {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+
+  .us-subtitle {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .us-status-card {
+    padding: 12px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .us-status-right {
+    align-self: flex-end;
+  }
+}
+
+@media (max-height: 640px) {
+  .us-main {
+    padding-top: 4vh;
+  }
+
+  .us-lock-circle {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  .us-lock-icon {
+    font-size: 20px;
+  }
+
+  .us-title {
+    font-size: 1.35rem;
+  }
+
+  .us-subtitle {
+    margin-bottom: 16px;
+  }
+
+  .us-status-card {
+    margin-bottom: 16px;
+    padding: 10px 16px;
+  }
 }

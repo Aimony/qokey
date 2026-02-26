@@ -11,7 +11,8 @@ import {
     KeyOutlined,
     StarOutlined,
     StarFilled,
-    ReloadOutlined
+    ReloadOutlined,
+    ArrowLeftOutlined
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { EntryDetail } from '../../types'
@@ -20,17 +21,19 @@ const { Title } = Typography
 
 interface VaultDetailProps {
     entry: EntryDetail | null
+    isActive?: boolean
     onEdit: () => void
     onDelete: (id: string) => void
     onFavoriteToggle: (id: string) => void
     onRestore: (id: string) => void
+    onBack?: () => void
 }
 
 const getInitial = (title: string) => title.charAt(0).toUpperCase()
 
 
 
-export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onRestore }: VaultDetailProps) {
+export function VaultDetail({ entry, isActive, onEdit, onDelete, onFavoriteToggle, onRestore, onBack }: VaultDetailProps) {
     const { t } = useTranslation()
     const [showPassword, setShowPassword] = useState(false)
     const [copied, setCopied] = useState<string | null>(null)
@@ -55,7 +58,15 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
 
     if (!entry) {
         return (
-            <div className="vault-detail-col empty" data-tauri-drag-region>
+            <div className={`vault-detail-col empty ${isActive ? 'active' : ''}`} data-tauri-drag-region>
+                {onBack && (
+                    <Button
+                        type="text"
+                        icon={<ArrowLeftOutlined />}
+                        onClick={onBack}
+                        style={{ position: 'absolute', left: 16, top: 16, color: 'var(--text-secondary)' }}
+                    />
+                )}
                 <div style={{ color: 'var(--text-muted)' }}>{t('detail.empty')}</div>
             </div>
         )
@@ -64,9 +75,17 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
 
 
     return (
-        <div className="vault-detail-col" data-tauri-drag-region>
+        <div className={`vault-detail-col ${isActive !== false ? 'active' : ''}`} data-tauri-drag-region>
             {/* Top Bar actions */}
             <div className="vd-topbar">
+                {onBack && (
+                    <Button
+                        type="text"
+                        icon={<ArrowLeftOutlined />}
+                        onClick={onBack}
+                        style={{ color: 'var(--text-secondary)', marginRight: '8px' }}
+                    />
+                )}
                 <Space style={{ marginLeft: 'auto' }}>
                     <Button
                         type="text"

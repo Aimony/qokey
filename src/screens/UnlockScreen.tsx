@@ -94,7 +94,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
   return (
     <div className="us-container">
       {/* ── Header ── */}
-      <header className="us-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: '0 2rem' }}>
+      <header className="us-header">
         <div className="us-brand">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M12 2L15 9H22L16 14L18 21L12 17L6 21L8 14L2 9H9L12 2Z" fill="#3B82F6" />
@@ -102,20 +102,20 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           </svg>
           <span className="us-brand-text">Qokey</span>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div className="us-header-actions">
           <Button
             type="text"
+            className="us-action-btn"
             onClick={() => i18n.changeLanguage(i18n.language.startsWith('zh') ? 'en' : 'zh')}
-            style={{ color: 'var(--text-secondary)' }}
             title={t('common.language')}
           >
             {i18n.language.startsWith('zh') ? 'EN' : '中'}
           </Button>
           <Button
             type="text"
+            className="us-action-btn"
             icon={theme === 'light' ? <BulbFilled /> : <BulbOutlined />}
             onClick={toggleTheme}
-            style={{ color: 'var(--text-secondary)' }}
             title="Toggle Theme"
           />
         </div>
@@ -125,7 +125,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
       <main className="us-main">
         <div className="us-unlock-box">
           <div className="us-lock-circle">
-            <LockFilled style={{ fontSize: '24px', color: '#94A3B8' }} />
+            <LockFilled className="us-lock-icon" />
           </div>
 
           <h1 className="us-title">

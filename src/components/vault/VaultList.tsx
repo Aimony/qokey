@@ -1,5 +1,5 @@
 import { Input, Empty, Button } from 'antd'
-import { SearchOutlined, FilterOutlined } from '@ant-design/icons'
+import { SearchOutlined, FilterOutlined, MenuOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { EntryMeta } from '../../types'
 
@@ -9,6 +9,8 @@ interface VaultListProps {
     setSearch: (val: string) => void
     selectedId: string | null
     onSelect: (id: string) => void
+    onToggleSidebar?: () => void
+    showMenuButton?: boolean
 }
 
 const getInitial = (title: string) => title.charAt(0).toUpperCase()
@@ -35,6 +37,8 @@ export function VaultList({
     setSearch,
     selectedId,
     onSelect,
+    onToggleSidebar,
+    showMenuButton,
 }: VaultListProps) {
     const { t } = useTranslation()
     const filtered = entries.filter((e) =>
@@ -48,6 +52,14 @@ export function VaultList({
             {/* Header / Search */}
             <div className="vl-header" data-tauri-drag-region>
                 <div style={{ padding: '20px', display: 'flex', gap: '12px', alignItems: 'center' }}>
+                    {showMenuButton && (
+                        <Button
+                            type="text"
+                            icon={<MenuOutlined />}
+                            onClick={onToggleSidebar}
+                            style={{ color: 'var(--text-secondary)', fontSize: '18px', padding: '0 8px' }}
+                        />
+                    )}
                     <Input
                         prefix={<SearchOutlined style={{ color: 'var(--text-muted)' }} />}
                         placeholder={t('vault.search_placeholder')}

@@ -164,8 +164,8 @@ export function VaultSidebar({
             </div>
 
             {/* Folders Nav */}
-            <div className="vs-section" style={{ flex: 1 }}>
-                <div className="vs-section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="vs-section" style={{ flex: 1, overflowY: 'auto', marginBottom: 0 }}>
+                <div className="vs-section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, background: 'var(--bg-secondary)', zIndex: 1, padding: '8px 8px 12px' }}>
                     <span>{t('sidebar.folders')}</span>
                     <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} style={{ color: 'var(--text-muted)' }} />
                 </div>
@@ -185,25 +185,13 @@ export function VaultSidebar({
                 </div>
             </div>
 
-            {/* User Profile */}
-            <div className="vs-footer">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-                    <div className="vs-avatar">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=qokey" alt="avatar" />
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                        <span style={{ color: 'var(--text-primary)', fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            alex@qokey.io
-                        </span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{t('common.online')}</span>
-                    </div>
-                </div>
+            {/* Footer actions */}
+            <div className="vs-footer" style={{ padding: '8px 12px' }}>
                 <Dropdown menu={{ items: settingsMenu }} placement="topLeft" trigger={['click']}>
-                    <Button
-                        type="text"
-                        icon={<SettingFilled />}
-                        style={{ color: 'var(--text-secondary)' }}
-                    />
+                    <div className="vs-nav-item" style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)', justifyContent: 'flex-start' }}>
+                        <SettingFilled style={{ fontSize: '16px' }} />
+                        <span className="vs-nav-label" style={{ color: 'inherit' }}>{t('common.settings')}</span>
+                    </div>
                 </Dropdown>
             </div>
         </div>

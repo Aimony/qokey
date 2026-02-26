@@ -209,3 +209,34 @@
 .vk-cancel:hover {
   color: var(--text-secondary);
 }
+
+/* ── Responsive ── */
+@media (max-width: 420px) {
+  .vk-row {
+    gap: 6px;
+  }
+
+  .vk-key {
+    min-height: 38px;
+    font-size: 1rem;
+  }
+
+  .vk-key-func {
+    font-size: 0.75rem;
+  }
+
+  .vk-submit {
+    min-height: 40px;
+    font-size: 0.875rem;
+  }
+
+  .vk-display {
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+
+  .vk-dot {
+    width: 8px;
+    height: 8px;
+  }
+}
