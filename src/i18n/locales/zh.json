@@ -121,5 +121,12 @@
         "msg_req": "请输入新密码",
         "msg_mismatch": "两次输入的密码不一致",
         "msg_success": "主密码修改成功"
+    },
+    "folder": {
+        "add_title": "新建文件夹",
+        "ph_name": "文件夹名称",
+        "btn_create": "创建",
+        "msg_created": "文件夹已创建",
+        "msg_failed": "创建文件夹失败"
     }
 }

@@ -205,11 +205,11 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     try {
       await invoke('add_folder', { name: newFolderName.trim() })
       await loadData()
-      message.success('Folder created')
+      message.success(t('folder.msg_created'))
       setShowAddFolder(false)
       setNewFolderName('')
     } catch (e) {
-      message.error('Failed to create folder')
+      message.error(t('folder.msg_failed'))
     }
   }
 
@@ -331,14 +331,14 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       </Modal>
 
       <Modal
-        title={<span style={{ color: 'var(--text-primary)' }}>New Folder</span>}
+        title={<span style={{ color: 'var(--text-primary)' }}>{t('folder.add_title')}</span>}
         open={showAddFolder}
         onOk={submitAddFolder}
         onCancel={() => {
           setShowAddFolder(false)
           setNewFolderName('')
         }}
-        okText="Create"
+        okText={t('folder.btn_create')}
         width={isMobile ? '92%' : 400}
         centered
         zIndex={1050}
@@ -351,7 +351,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       >
         <Space direction="vertical" style={{ width: '100%' }}>
           <Input
-            placeholder="Folder Name"
+            placeholder={t('folder.ph_name')}
             size="large"
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}

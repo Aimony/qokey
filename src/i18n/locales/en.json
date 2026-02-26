@@ -121,5 +121,12 @@
         "msg_req": "Please enter a new password",
         "msg_mismatch": "Passwords do not match",
         "msg_success": "Master password changed successfully"
+    },
+    "folder": {
+        "add_title": "New Folder",
+        "ph_name": "Folder Name",
+        "btn_create": "Create",
+        "msg_created": "Folder created",
+        "msg_failed": "Failed to create folder"
     }
 }
