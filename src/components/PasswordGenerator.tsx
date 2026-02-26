@@ -81,84 +81,116 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
   const strength = getStrength()
 
   return (
-    <Modal title={t('generator.title')} open={true} onCancel={onClose} footer={null} centered>
+    <Modal
+      title={t('generator.title')}
+      open={true}
+      onCancel={onClose}
+      footer={null}
+      centered
+      width={480}
+      styles={{ body: { paddingTop: '20px' } }}
+    >
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
-        <Space.Compact style={{ width: '100%' }}>
-          <Input
-            value={password}
-            readOnly
-            size="large"
-            placeholder={t('generator.ph_click')}
-            style={{ fontFamily: 'monospace', fontSize: '1.2rem', textAlign: 'center' }}
-          />
-          <Button
-            size="large"
-            icon={copied ? <CheckOutlined /> : <CopyOutlined />}
-            onClick={handleCopy}
-            disabled={!password}
-          />
-          <Button size="large" icon={<ReloadOutlined />} onClick={generate} />
-        </Space.Compact>
 
-        {password && (
-          <div>
-            <Progress
-              percent={strength.pct}
-              strokeColor={strength.color}
-              showInfo={false}
-              size="small"
-            />
-            <Text
+        {/* Password Display & Actions */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <Space.Compact style={{ width: '100%', height: 52 }}>
+            <Input
+              value={password}
+              readOnly
+              placeholder={t('generator.ph_click')}
               style={{
-                color: strength.color,
-                display: 'block',
-                textAlign: 'right',
-                fontSize: '0.8rem',
-                marginTop: 4
+                fontFamily: 'monospace',
+                fontSize: '1.4rem',
+                textAlign: 'center',
+                letterSpacing: '1px'
               }}
-            >
-              {strength.label}
-            </Text>
-          </div>
-        )}
+            />
+            <Button
+              style={{ height: '100%', width: 56 }}
+              icon={copied ? <CheckOutlined style={{ fontSize: 18 }} /> : <CopyOutlined style={{ fontSize: 18 }} />}
+              onClick={handleCopy}
+              disabled={!password}
+            />
+            <Button
+              style={{ height: '100%', width: 56 }}
+              icon={<ReloadOutlined style={{ fontSize: 18 }} />}
+              onClick={generate}
+            />
+          </Space.Compact>
 
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text>{t('generator.length')}</Text>
-            <Text strong>{length}</Text>
-          </div>
-          <Slider min={8} max={64} value={length} onChange={setLength} />
+          {password && (
+            <div style={{ visibility: password ? 'visible' : 'hidden' }}>
+              <Progress
+                percent={strength.pct}
+                strokeColor={strength.color}
+                showInfo={false}
+                size="small"
+                status="active"
+                style={{ margin: 0, padding: 0 }}
+              />
+              <Text
+                style={{
+                  color: strength.color,
+                  display: 'block',
+                  textAlign: 'right',
+                  fontSize: '0.9rem',
+                  fontWeight: 500,
+                  marginTop: 6
+                }}
+              >
+                {strength.label}
+              </Text>
+            </div>
+          )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+        {/* Length Controls */}
+        <div style={{ marginTop: '-8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <Text style={{ fontSize: '1rem' }}>{t('generator.length')}</Text>
+            <Text strong style={{ fontSize: '1.1rem' }}>{length}</Text>
+          </div>
+          <Slider min={8} max={64} value={length} onChange={setLength} tooltip={{ formatter: null }} />
+        </div>
+
+        {/* Options */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '16px 24px',
+          marginTop: '8px'
+        }}>
           <Checkbox checked={lowercase} onChange={(e) => setLowercase(e.target.checked)}>
-            {t('generator.lower')}
+            <span style={{ fontSize: '0.95rem' }}>{t('generator.lower')}</span>
           </Checkbox>
           <Checkbox checked={uppercase} onChange={(e) => setUppercase(e.target.checked)}>
-            {t('generator.upper')}
+            <span style={{ fontSize: '0.95rem' }}>{t('generator.upper')}</span>
           </Checkbox>
           <Checkbox checked={digits} onChange={(e) => setDigits(e.target.checked)}>
-            {t('generator.digits')}
+            <span style={{ fontSize: '0.95rem' }}>{t('generator.digits')}</span>
           </Checkbox>
           <Checkbox checked={symbols} onChange={(e) => setSymbols(e.target.checked)}>
-            {t('generator.symbols')}
+            <span style={{ fontSize: '0.95rem' }}>{t('generator.symbols')}</span>
           </Checkbox>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
-          <Button size="large" onClick={onClose}>
+        {/* Footer Actions */}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
+          <Button size="large" onClick={onClose} style={{ minWidth: 80 }}>
             {t('generator.btn_cancel')}
           </Button>
           {onUse ? (
-            <Button type="primary" size="large" onClick={handleUse} disabled={!password}>
+            <Button type="primary" size="large" onClick={handleUse} disabled={!password} style={{ minWidth: 100 }}>
               {t('generator.btn_use')}
             </Button>
           ) : (
-            <Button type="primary" size="large" onClick={generate}>
+            <Button type="primary" size="large" onClick={generate} style={{ minWidth: 100 }}>
               {t('generator.btn_regen')}
             </Button>
           )}
         </div>
+
       </Space>
     </Modal>
   )

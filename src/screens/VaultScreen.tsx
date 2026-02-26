@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { Layout, message, Modal, Space, Input, Typography } from 'antd'
+import { message, Modal, Space, Input, Typography } from 'antd'
 import { EntryForm } from '../components/EntryForm'
 import { PasswordGenerator } from '../components/PasswordGenerator'
 import { VaultSidebar } from '../components/vault/VaultSidebar'
@@ -9,7 +9,6 @@ import { VaultDetail } from '../components/vault/VaultDetail'
 import { EntryMeta, EntryDetail, VaultFolder } from '../types'
 import './VaultScreen.css'
 
-const { Content } = Layout
 const { Text } = Typography
 
 interface VaultScreenProps {
@@ -124,12 +123,12 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
   const handleAddSubmit = async (data: any) => {
     try {
       await invoke('add_entry', { input: data })
-      setView('list')
       message.success('Entry added')
       await loadData()
     } catch (e) {
       console.error('Failed to add entry:', e)
       message.error('Failed to add entry')
+      throw e
     }
   }
 
@@ -137,14 +136,14 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     if (!selectedId) return
     try {
       await invoke('update_entry', { id: selectedId, input: data })
-      setView('list')
-      setSelectedId(null)
-      setSelectedEntry(null)
       message.success('Entry updated')
       await loadData()
+      const detail = await invoke<EntryDetail>('get_entry', { id: selectedId })
+      setSelectedEntry(detail)
     } catch (e) {
       console.error('Failed to update entry:', e)
       message.error('Failed to update entry')
+      throw e
     }
   }
 
@@ -174,53 +173,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     }
   }
 
-  if (view === 'add' || (view === 'edit' && selectedEntry)) {
-    return (
-      <Layout style={{ height: '100vh', background: 'var(--bg-primary)' }}>
-        <Content
-          style={{
-            padding: '2rem',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center'
-          }}
-          data-tauri-drag-region
-        >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '600px',
-              background: 'var(--bg-secondary)',
-              padding: '2rem',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-lg)'
-            }}
-          >
-            <EntryForm
-              mode={view}
-              folders={folders.map(f => ({ label: f.name, value: f.id }))}
-              initial={
-                view === 'edit' && selectedEntry
-                  ? {
-                    title: selectedEntry.title,
-                    username: selectedEntry.username,
-                    password: selectedEntry.password,
-                    url: selectedEntry.url || undefined,
-                    notes: selectedEntry.notes || undefined,
-                    folder_id: selectedEntry.folder_id || undefined
-                  }
-                  : {
-                    folder_id: (activeTab !== 'all' && activeTab !== 'favorites' && activeTab !== 'trash') ? activeTab : undefined
-                  }
-              }
-              onSubmit={view === 'add' ? handleAddSubmit : handleEditSubmit}
-              onCancel={() => setView('list')}
-            />
-          </div>
-        </Content>
-      </Layout>
-    )
-  }
+
 
   // Filter entries based on activeTab
   let visibleEntries = entries.filter(e => !e.trash) // default for all
@@ -305,13 +258,13 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         confirmLoading={changingPassword}
         styles={{
           mask: { backdropFilter: 'blur(4px)' },
-          body: { background: 'var(--bg-secondary)' },
-          header: { background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-default)' }
+          body: { padding: '20px 24px' },
+          header: { borderBottom: '1px solid var(--border-default)', padding: '20px 24px 0' }
         }}
         okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
       >
-        <Space direction="vertical" style={{ width: '100%', padding: '20px 0' }}>
-          <Text style={{ color: 'var(--text-secondary)', display: 'block', marginBottom: '12px' }}>
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <Text style={{ color: 'var(--text-secondary)', display: 'block', marginBottom: '8px' }}>
             Enter a new master password. This will re-encrypt your entire vault.
           </Text>
           <Input.Password
@@ -319,14 +272,13 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
             size="large"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
           />
           <Input.Password
             placeholder="Confirm new password"
             size="large"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
+            style={{ marginTop: '8px' }}
           />
         </Space>
       </Modal>
@@ -342,22 +294,44 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
         okText="Create"
         styles={{
           mask: { backdropFilter: 'blur(4px)' },
-          body: { background: 'var(--bg-secondary)' },
-          header: { background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-default)' }
+          body: { padding: '20px 24px' },
+          header: { borderBottom: '1px solid var(--border-default)', padding: '20px 24px 0' }
         }}
         okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
       >
-        <Space direction="vertical" style={{ width: '100%', padding: '20px 0' }}>
+        <Space direction="vertical" style={{ width: '100%' }}>
           <Input
             placeholder="Folder Name"
             size="large"
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
-            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-default)', color: 'var(--text-primary)' }}
             autoFocus
           />
         </Space>
       </Modal>
+
+      {(view === 'add' || (view === 'edit' && selectedEntry)) && (
+        <EntryForm
+          mode={view === 'add' ? 'add' : 'edit'}
+          folders={folders.map(f => ({ label: f.name, value: f.id }))}
+          initial={
+            view === 'edit' && selectedEntry
+              ? {
+                title: selectedEntry.title,
+                username: selectedEntry.username,
+                password: selectedEntry.password,
+                url: selectedEntry.url || undefined,
+                notes: selectedEntry.notes || undefined,
+                folder_id: selectedEntry.folder_id || undefined
+              }
+              : {
+                folder_id: (activeTab !== 'all' && activeTab !== 'favorites' && activeTab !== 'trash') ? activeTab : undefined
+              }
+          }
+          onSubmit={view === 'add' ? handleAddSubmit : handleEditSubmit}
+          onCancel={() => setView('list')}
+        />
+      )}
     </div>
   )
 }

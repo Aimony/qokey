@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { Form, Input, Button, Space, Typography, Select } from 'antd'
+import { Form, Input, Button, Space, Modal, Select } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined, BlockOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from './PasswordGenerator'
-import './EntryForm.css'
 
-const { Title } = Typography
 const { TextArea } = Input
 
 interface EntryFormProps {
@@ -16,7 +14,7 @@ interface EntryFormProps {
     url?: string
     notes?: string
     folder_id?: string
-  }) => void
+  }) => Promise<void> | void
   onCancel: () => void
   initial?: {
     title?: string
@@ -34,23 +32,55 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
   const [form] = Form.useForm()
   const { t } = useTranslation()
   const [showGenerator, setShowGenerator] = useState(false)
+  const [open, setOpen] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (values: any) => {
-    onSubmit({
-      title: values.title.trim(),
-      username: (values.username || '').trim(),
-      password: values.password,
-      url: (values.url || '').trim() || undefined,
-      notes: (values.notes || '').trim() || undefined,
-      folder_id: values.folder_id || undefined
-    })
+  const handleCancel = () => {
+    setOpen(false)
+  }
+
+  const handleAfterClose = () => {
+    onCancel()
+  }
+
+  const handleSubmit = async (values: any) => {
+    setSubmitting(true)
+    try {
+      await onSubmit({
+        title: values.title.trim(),
+        username: (values.username || '').trim(),
+        password: values.password,
+        url: (values.url || '').trim() || undefined,
+        notes: (values.notes || '').trim() || undefined,
+        folder_id: values.folder_id || undefined
+      })
+      setOpen(false)
+    } catch (e) {
+      // the parent should handle errors/toasts
+      setSubmitting(false)
+    }
   }
 
   return (
-    <div className="ef-container animate-fade-in">
-      <Title level={3} className="ef-title">
-        {mode === 'add' ? t('form.title_add') : t('form.title_edit')}
-      </Title>
+    <Modal
+      title={
+        <span style={{ color: 'var(--text-primary)', fontSize: '1.25rem' }}>
+          {mode === 'add' ? t('form.title_add') : t('form.title_edit')}
+        </span>
+      }
+      open={open}
+      onCancel={handleCancel}
+      afterClose={handleAfterClose}
+      footer={null}
+      width={500}
+      centered
+      destroyOnClose
+      styles={{
+        mask: { backdropFilter: 'blur(4px)' },
+        body: { padding: '16px 24px' },
+        header: { borderBottom: 'none', padding: '24px 24px 0' }
+      }}
+    >
 
       <Form
         form={form}
@@ -130,10 +160,10 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
 
         <Form.Item style={{ marginBottom: 0, marginTop: 24, textAlign: 'right' }}>
           <Space>
-            <Button size="large" onClick={onCancel}>
+            <Button size="large" onClick={handleCancel}>
               {t('form.btn_cancel')}
             </Button>
-            <Button size="large" type="primary" htmlType="submit">
+            <Button size="large" type="primary" htmlType="submit" loading={submitting}>
               {mode === 'add' ? t('form.btn_save') : t('form.btn_update')}
             </Button>
           </Space>
@@ -149,6 +179,6 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           onClose={() => setShowGenerator(false)}
         />
       )}
-    </div>
+    </Modal>
   )
 }
