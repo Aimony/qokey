@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Form, Input, Button, Space, Typography, Select } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined, BlockOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from './PasswordGenerator'
 import './EntryForm.css'
 
@@ -31,6 +32,7 @@ interface EntryFormProps {
 
 export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryFormProps) {
   const [form] = Form.useForm()
+  const { t } = useTranslation()
   const [showGenerator, setShowGenerator] = useState(false)
 
   const handleSubmit = (values: any) => {
@@ -47,7 +49,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
   return (
     <div className="ef-container animate-fade-in">
       <Title level={3} className="ef-title">
-        {mode === 'add' ? 'Add New Entry' : 'Edit Entry'}
+        {mode === 'add' ? t('form.title_add') : t('form.title_edit')}
       </Title>
 
       <Form
@@ -58,16 +60,16 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         className="ef-form-antd"
       >
         <Form.Item
-          label="Title"
+          label={t('form.item_title')}
           name="title"
-          rules={[{ required: true, message: 'Title is required' }]}
+          rules={[{ required: true, message: t('form.item_title_req') }]}
         >
-          <Input placeholder="e.g. GitHub" size="large" autoComplete="off" spellCheck={false} />
+          <Input placeholder={t('form.item_title_ph')} size="large" autoComplete="off" spellCheck={false} />
         </Form.Item>
 
-        <Form.Item label="Username / Email" name="username">
+        <Form.Item label={t('form.item_user')} name="username">
           <Input
-            placeholder="user@example.com"
+            placeholder={t('form.item_user_ph')}
             size="large"
             autoComplete="off"
             spellCheck={false}
@@ -75,13 +77,13 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         </Form.Item>
 
         <Form.Item
-          label="Password"
+          label={t('form.item_pwd')}
           name="password"
-          rules={[{ required: true, message: 'Password is required' }]}
+          rules={[{ required: true, message: t('form.item_pwd_req') }]}
         >
           <Space.Compact style={{ width: '100%' }}>
             <Input.Password
-              placeholder="Enter password"
+              placeholder={t('form.item_pwd_ph')}
               size="large"
               autoComplete="new-password"
               spellCheck={false}
@@ -92,23 +94,23 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
               type="primary"
               icon={<BlockOutlined />}
               onClick={() => setShowGenerator(true)}
-              title="Generate password"
+              title={t('form.item_pwd_btn')}
             />
           </Space.Compact>
         </Form.Item>
 
-        <Form.Item label="URL" name="url">
+        <Form.Item label={t('form.item_url')} name="url">
           <Input
-            placeholder="https://example.com"
+            placeholder={t('form.item_url_ph')}
             size="large"
             autoComplete="off"
             spellCheck={false}
           />
         </Form.Item>
 
-        <Form.Item label="Notes" name="notes">
+        <Form.Item label={t('form.item_notes')} name="notes">
           <TextArea
-            placeholder="Optional notes..."
+            placeholder={t('form.item_notes_ph')}
             rows={4}
             autoComplete="off"
             spellCheck={false}
@@ -116,10 +118,10 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         </Form.Item>
 
         {folders && folders.length > 0 && (
-          <Form.Item label="Folder" name="folder_id">
+          <Form.Item label={t('form.item_folder')} name="folder_id">
             <Select
               allowClear
-              placeholder="Select folder..."
+              placeholder={t('form.item_folder_ph')}
               options={folders}
               size="large"
             />
@@ -129,10 +131,10 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         <Form.Item style={{ marginBottom: 0, marginTop: 24, textAlign: 'right' }}>
           <Space>
             <Button size="large" onClick={onCancel}>
-              Cancel
+              {t('form.btn_cancel')}
             </Button>
             <Button size="large" type="primary" htmlType="submit">
-              {mode === 'add' ? 'Save Entry' : 'Update'}
+              {mode === 'add' ? t('form.btn_save') : t('form.btn_update')}
             </Button>
           </Space>
         </Form.Item>

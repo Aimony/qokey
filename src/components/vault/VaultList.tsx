@@ -1,5 +1,6 @@
 import { Input, Empty, Button } from 'antd'
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { EntryMeta } from '../../types'
 
 interface VaultListProps {
@@ -35,6 +36,7 @@ export function VaultList({
     selectedId,
     onSelect,
 }: VaultListProps) {
+    const { t } = useTranslation()
     const filtered = entries.filter((e) =>
         e.title.toLowerCase().includes(search.toLowerCase()) ||
         e.username.toLowerCase().includes(search.toLowerCase()) ||
@@ -48,7 +50,7 @@ export function VaultList({
                 <div style={{ padding: '20px', display: 'flex', gap: '12px', alignItems: 'center' }}>
                     <Input
                         prefix={<SearchOutlined style={{ color: 'var(--text-muted)' }} />}
-                        placeholder="Search vault..."
+                        placeholder={t('vault.search_placeholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         allowClear
@@ -67,7 +69,7 @@ export function VaultList({
             <div className="vl-content">
                 {filtered.length === 0 ? (
                     <Empty
-                        description={<span style={{ color: 'var(--text-muted)' }}>No entries found</span>}
+                        description={<span style={{ color: 'var(--text-muted)' }}>{t('vault.no_data')}</span>}
                         image={Empty.PRESENTED_IMAGE_SIMPLE}
                         style={{ marginTop: '40px' }}
                     />

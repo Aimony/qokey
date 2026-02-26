@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import { useTranslation } from 'react-i18next'
 import {
   SafetyOutlined,
   LockFilled,
@@ -17,6 +18,7 @@ interface UnlockScreenProps {
 }
 
 export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
+  const { t, i18n } = useTranslation()
   const { theme, toggleTheme } = useTheme()
   const [error, setError] = useState('')
 
@@ -45,7 +47,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           firstPassword.length !== passwordBytes.length ||
           !firstPassword.every((v, i) => v === passwordBytes[i])
         ) {
-          setError('Passwords do not match. Try again.')
+          setError(t('unlock.error_mismatch'))
           setConfirmMode(false)
           setFirstPassword(null)
           crypto.getRandomValues(passwordBytes)
@@ -70,7 +72,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
         setAttempts(prev => Math.max(0, prev - 1))
       }
       if (typeof e === 'string' && e.includes('invalid password')) {
-        setError('Incorrect master password')
+        setError(t('unlock.error_incorrect'))
       } else {
         setError(typeof e === 'string' ? e : e.message || 'An error occurred')
       }
@@ -100,13 +102,23 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           </svg>
           <span className="us-brand-text">Qokey</span>
         </div>
-        <Button
-          type="text"
-          icon={theme === 'light' ? <BulbFilled /> : <BulbOutlined />}
-          onClick={toggleTheme}
-          style={{ color: 'var(--text-secondary)' }}
-          title="Toggle Theme"
-        />
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <Button
+            type="text"
+            onClick={() => i18n.changeLanguage(i18n.language.startsWith('zh') ? 'en' : 'zh')}
+            style={{ color: 'var(--text-secondary)' }}
+            title={t('common.language')}
+          >
+            {i18n.language.startsWith('zh') ? 'EN' : '中'}
+          </Button>
+          <Button
+            type="text"
+            icon={theme === 'light' ? <BulbFilled /> : <BulbOutlined />}
+            onClick={toggleTheme}
+            style={{ color: 'var(--text-secondary)' }}
+            title="Toggle Theme"
+          />
+        </div>
       </header>
 
       {/* ── Main content ── */}
@@ -117,34 +129,34 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           </div>
 
           <h1 className="us-title">
-            {!vaultExists ? (confirmMode ? 'Confirm Master Password' : 'Setup Your Vault') : 'Unlock Your Vault'}
+            {!vaultExists ? (confirmMode ? t('unlock.init_confirm_title') : t('unlock.init_title')) : t('unlock.title')}
           </h1>
-          <p className="us-subtitle">Zero-Knowledge Architecture</p>
+          <p className="us-subtitle">{t('unlock.subtitle')}</p>
 
           <div className={`us-status-card ${error ? 'us-status-error' : ''}`}>
             <div className="us-status-left">
               <SafetyOutlined className="us-status-icon" />
               <div className="us-status-info">
                 <div className="us-status-title">
-                  {error ? 'ERROR' : (!vaultExists ? 'VAULT SETUP' : 'VAULT LOCKED')}
+                  {error ? t('unlock.status_error') : (!vaultExists ? t('unlock.status_setup') : t('unlock.status_locked'))}
                 </div>
                 <div className="us-status-desc">
-                  {error ? error : 'AES-256-GCM Encrypted'}
+                  {error ? error : t('unlock.status_desc')}
                 </div>
               </div>
             </div>
             <div className="us-status-right">
-              {vaultExists && <span className="us-scan-link">Scan Key File?</span>}
+              {vaultExists && <span className="us-scan-link">{t('unlock.scan_key')}</span>}
             </div>
           </div>
 
           <div className="us-form">
             <div className="us-input-group">
-              <label>Master Password</label>
+              <label>{t('unlock.password')}</label>
 
               {vaultExists && (
                 <div className="us-attempts">
-                  Attempts remaining: <span>{attempts}</span>
+                  {t('unlock.attempts_left')}<span>{attempts}</span>
                 </div>
               )}
 
@@ -153,7 +165,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
                 onCancel={confirmMode ? handleCancelConfirm : undefined}
                 loading={isSubmitting}
                 submitLabel={
-                  !vaultExists ? (confirmMode ? 'Confirm & Initialize' : 'Initialize New Vault') : 'Decrypt Vault'
+                  !vaultExists ? (confirmMode ? t('unlock.init_confirm_button') : t('unlock.init_button')) : t('unlock.unlock_button')
                 }
               />
             </div>

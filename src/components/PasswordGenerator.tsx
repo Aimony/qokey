@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Modal, Slider, Checkbox, Button, Input, Space, Typography, Progress, message } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyOutlined, CheckOutlined, ReloadOutlined } from '@ant-design/icons'
 
 const { Text } = Typography
@@ -11,6 +12,7 @@ interface PasswordGeneratorProps {
 }
 
 export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
+  const { t } = useTranslation()
   const [password, setPassword] = useState('')
   const [length, setLength] = useState(20)
   const [uppercase, setUppercase] = useState(true)
@@ -32,9 +34,9 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
       setCopied(false)
     } catch (e: any) {
       console.error('Generate error:', e)
-      message.error('Failed to generate password')
+      message.error(t('generator.msg_failed'))
     }
-  }, [length, uppercase, lowercase, digits, symbols])
+  }, [length, uppercase, lowercase, digits, symbols, t])
 
   // Initial generate
   useEffect(() => {
@@ -45,12 +47,12 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
     if (password) {
       await navigator.clipboard.writeText(password)
       setCopied(true)
-      message.success('Password copied to clipboard')
+      message.success(t('generator.msg_copied'))
       // Auto-clear clipboard after 30 seconds
       setTimeout(async () => {
         try {
           await navigator.clipboard.writeText('')
-        } catch {}
+        } catch { }
       }, 30000)
       setTimeout(() => setCopied(false), 2000)
     }
@@ -70,23 +72,23 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
     if (digits) pool += 10
     if (symbols) pool += 26
     const entropy = length * Math.log2(pool || 1)
-    if (entropy < 40) return { label: 'Weak', color: '#ff4d4f', pct: 25 }
-    if (entropy < 60) return { label: 'Fair', color: '#faad14', pct: 50 }
-    if (entropy < 80) return { label: 'Strong', color: '#52c41a', pct: 75 }
-    return { label: 'Very Strong', color: '#52c41a', pct: 100 }
+    if (entropy < 40) return { label: t('generator.weak'), color: '#ff4d4f', pct: 25 }
+    if (entropy < 60) return { label: t('generator.fair'), color: '#faad14', pct: 50 }
+    if (entropy < 80) return { label: t('generator.strong'), color: '#52c41a', pct: 75 }
+    return { label: t('generator.very_strong'), color: '#52c41a', pct: 100 }
   }
 
   const strength = getStrength()
 
   return (
-    <Modal title="Password Generator" open={true} onCancel={onClose} footer={null} centered>
+    <Modal title={t('generator.title')} open={true} onCancel={onClose} footer={null} centered>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <Space.Compact style={{ width: '100%' }}>
           <Input
             value={password}
             readOnly
             size="large"
-            placeholder="Click Generate"
+            placeholder={t('generator.ph_click')}
             style={{ fontFamily: 'monospace', fontSize: '1.2rem', textAlign: 'center' }}
           />
           <Button
@@ -122,7 +124,7 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
 
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text>Length</Text>
+            <Text>{t('generator.length')}</Text>
             <Text strong>{length}</Text>
           </div>
           <Slider min={8} max={64} value={length} onChange={setLength} />
@@ -130,30 +132,30 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
           <Checkbox checked={lowercase} onChange={(e) => setLowercase(e.target.checked)}>
-            a-z (Lowercase)
+            {t('generator.lower')}
           </Checkbox>
           <Checkbox checked={uppercase} onChange={(e) => setUppercase(e.target.checked)}>
-            A-Z (Uppercase)
+            {t('generator.upper')}
           </Checkbox>
           <Checkbox checked={digits} onChange={(e) => setDigits(e.target.checked)}>
-            0-9 (Digits)
+            {t('generator.digits')}
           </Checkbox>
           <Checkbox checked={symbols} onChange={(e) => setSymbols(e.target.checked)}>
-            #$& (Symbols)
+            {t('generator.symbols')}
           </Checkbox>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '16px' }}>
           <Button size="large" onClick={onClose}>
-            Cancel
+            {t('generator.btn_cancel')}
           </Button>
           {onUse ? (
             <Button type="primary" size="large" onClick={handleUse} disabled={!password}>
-              Use Password
+              {t('generator.btn_use')}
             </Button>
           ) : (
             <Button type="primary" size="large" onClick={generate}>
-              Regenerate
+              {t('generator.btn_regen')}
             </Button>
           )}
         </div>

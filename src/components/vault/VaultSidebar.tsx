@@ -1,4 +1,5 @@
 import { Typography, Button, Dropdown, MenuProps } from 'antd'
+import { useTranslation } from 'react-i18next'
 import {
     LockFilled,
     PlusOutlined,
@@ -11,7 +12,8 @@ import {
     KeyOutlined,
     UnlockOutlined,
     BulbFilled,
-    BulbOutlined
+    BulbOutlined,
+    GlobalOutlined
 } from '@ant-design/icons'
 import { useTheme } from '../../contexts/ThemeContext'
 
@@ -41,24 +43,35 @@ export function VaultSidebar({
     onAddFolder,
 }: VaultSidebarProps) {
     const { theme, toggleTheme } = useTheme()
+    const { t, i18n } = useTranslation()
+
+    const handleLanguageMenuClick = () => {
+        i18n.changeLanguage(i18n.language.startsWith('zh') ? 'en' : 'zh')
+    }
 
     const settingsMenu: MenuProps['items'] = [
         {
             key: 'theme',
             icon: theme === 'light' ? <BulbFilled /> : <BulbOutlined />,
-            label: `Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`,
+            label: theme === 'light' ? t('common.theme_dark') : t('common.theme_light'),
             onClick: toggleTheme,
+        },
+        {
+            key: 'language',
+            icon: <GlobalOutlined />,
+            label: t('common.language'),
+            onClick: handleLanguageMenuClick,
         },
         {
             key: 'generator',
             icon: <ApiOutlined />,
-            label: 'Password Generator',
+            label: t('sidebar.password_generator'),
             onClick: onOpenGenerator,
         },
         {
             key: 'change_pwd',
             icon: <KeyOutlined />,
-            label: 'Change Master Password',
+            label: t('sidebar.change_master_password'),
             onClick: onChangePassword,
         },
         {
@@ -67,16 +80,16 @@ export function VaultSidebar({
         {
             key: 'lock',
             icon: <UnlockOutlined />,
-            label: 'Lock Vault',
+            label: t('sidebar.lock_vault'),
             danger: true,
             onClick: onLock,
         },
     ]
 
     const navItems = [
-        { id: 'all', icon: <AppstoreFilled />, label: 'All Items', count: counts.all, color: 'var(--accent-primary)' },
-        { id: 'favorites', icon: <StarFilled />, label: 'Favorites', count: counts.favorites, color: 'var(--text-secondary)' },
-        { id: 'trash', icon: <DeleteFilled />, label: 'Trash', count: counts.trash, color: 'var(--text-secondary)' },
+        { id: 'all', icon: <AppstoreFilled />, label: t('sidebar.all_items'), count: counts.all, color: 'var(--accent-primary)' },
+        { id: 'favorites', icon: <StarFilled />, label: t('sidebar.favorites'), count: counts.favorites, color: 'var(--text-secondary)' },
+        { id: 'trash', icon: <DeleteFilled />, label: t('sidebar.trash'), count: counts.trash, color: 'var(--text-secondary)' },
     ]
 
     return (
@@ -88,7 +101,7 @@ export function VaultSidebar({
                 </div>
                 <div>
                     <Title level={4} style={{ margin: 0, color: 'var(--text-primary)', fontSize: '16px' }}>
-                        qokey Vault
+                        {t('sidebar.vault_title')}
                     </Title>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <div
@@ -99,7 +112,7 @@ export function VaultSidebar({
                                 background: 'var(--accent-green)',
                             }}
                         />
-                        <Text style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>Zero-Knowledge</Text>
+                        <Text style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>{t('sidebar.zero_knowledge')}</Text>
                     </div>
                 </div>
             </div>
@@ -120,7 +133,7 @@ export function VaultSidebar({
                         border: 'none',
                     }}
                 >
-                    New Entry
+                    {t('sidebar.new_entry')}
                 </Button>
             </div>
 
@@ -153,7 +166,7 @@ export function VaultSidebar({
             {/* Folders Nav */}
             <div className="vs-section" style={{ flex: 1 }}>
                 <div className="vs-section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>FOLDERS</span>
+                    <span>{t('sidebar.folders')}</span>
                     <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} style={{ color: 'var(--text-muted)' }} />
                 </div>
                 <div className="vs-nav-items">
@@ -182,7 +195,7 @@ export function VaultSidebar({
                         <span style={{ color: 'var(--text-primary)', fontSize: '13px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             alex@qokey.io
                         </span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Online</span>
+                        <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{t('common.online')}</span>
                     </div>
                 </div>
                 <Dropdown menu={{ items: settingsMenu }} placement="topLeft" trigger={['click']}>

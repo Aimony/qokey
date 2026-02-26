@@ -7,13 +7,13 @@ import {
     CheckOutlined,
     EyeOutlined,
     EyeInvisibleOutlined,
-    ArrowsAltOutlined,
     UserOutlined,
     KeyOutlined,
     StarOutlined,
     StarFilled,
     ReloadOutlined
 } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { EntryDetail } from '../../types'
 
 const { Title } = Typography
@@ -31,13 +31,15 @@ const getInitial = (title: string) => title.charAt(0).toUpperCase()
 
 
 export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onRestore }: VaultDetailProps) {
+    const { t } = useTranslation()
     const [showPassword, setShowPassword] = useState(false)
     const [copied, setCopied] = useState<string | null>(null)
 
     const handleCopy = async (text: string, field: string) => {
         await navigator.clipboard.writeText(text)
         setCopied(field)
-        message.success(`${field} copied`)
+        // message.success(`${field} copied`)  => 最好映射具体词汇，为简化先使用替换法
+        message.success(t('detail.copied').replace('{{field}}', field))
         setTimeout(() => setCopied(null), 2000)
         setTimeout(async () => {
             try {
@@ -54,7 +56,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
     if (!entry) {
         return (
             <div className="vault-detail-col empty" data-tauri-drag-region>
-                <div style={{ color: 'var(--text-muted)' }}>Select an entry to view details</div>
+                <div style={{ color: 'var(--text-muted)' }}>{t('detail.empty')}</div>
             </div>
         )
     }
@@ -65,8 +67,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
         <div className="vault-detail-col" data-tauri-drag-region>
             {/* Top Bar actions */}
             <div className="vd-topbar">
-                <Button type="text" icon={<ArrowsAltOutlined />} style={{ color: 'var(--text-secondary)' }} />
-                <Space>
+                <Space style={{ marginLeft: 'auto' }}>
                     <Button
                         type="text"
                         icon={entry.favorite ? <StarFilled style={{ color: 'var(--accent-amber)' }} /> : <StarOutlined />}
@@ -75,16 +76,16 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                     />
                     {!entry.trash && (
                         <Button type="text" icon={<EditOutlined />} onClick={onEdit} style={{ color: 'var(--text-secondary)' }}>
-                            Edit
+                            {t('detail.btn_edit')}
                         </Button>
                     )}
                     {entry.trash && (
                         <Button type="text" icon={<ReloadOutlined />} onClick={() => onRestore(entry.id)} style={{ color: 'var(--accent-green)' }}>
-                            Restore
+                            {t('detail.btn_restore')}
                         </Button>
                     )}
                     <Button type="text" icon={<DeleteOutlined />} onClick={() => onDelete(entry.id)} style={{ color: 'var(--accent-red)' }}>
-                        {entry.trash ? 'Delete Permanently' : 'Trash'}
+                        {entry.trash ? t('detail.btn_delete_perm') : t('detail.btn_trash')}
                     </Button>
                 </Space>
             </div>
@@ -109,10 +110,10 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                     <div style={{ marginTop: '48px' }}>
                         {/* USERNAME */}
                         <div className="vd-field-group">
-                            <div className="vd-label">USERNAME</div>
+                            <div className="vd-label">{t('detail.lbl_user')}</div>
                             <div className="vd-input-box">
                                 <UserOutlined style={{ color: 'var(--text-muted)', marginRight: '12px' }} />
-                                <span className="vd-input-text">{entry.username || '—'}</span>
+                                <span className="vd-input-text">{entry.username || t('detail.fallback_empty')}</span>
                                 {entry.username && (
                                     <Button
                                         type="text"
@@ -126,7 +127,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
 
                         {/* PASSWORD */}
                         <div className="vd-field-group">
-                            <div className="vd-label">PASSWORD</div>
+                            <div className="vd-label">{t('detail.lbl_pwd')}</div>
                             <div className="vd-input-box">
                                 <KeyOutlined style={{ color: 'var(--accent-primary)', marginRight: '12px' }} />
                                 <span className="vd-input-text" style={{ fontFamily: showPassword ? 'inherit' : 'monospace', letterSpacing: showPassword ? 'normal' : '2px' }}>
@@ -155,7 +156,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                                     <div style={{ height: '4px', flex: 1, background: 'var(--accent-green)', borderRadius: '2px' }} />
                                     <div style={{ height: '4px', flex: 1, background: 'var(--border-default)', borderRadius: '2px' }} />
                                 </div>
-                                <span style={{ color: 'var(--accent-green)', fontSize: '12px', fontWeight: 500 }}>Strong</span>
+                                <span style={{ color: 'var(--accent-green)', fontSize: '12px', fontWeight: 500 }}>{t('detail.strong_indicator')}</span>
                             </div>
                         </div>
 
@@ -164,7 +165,7 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
                         {/* NOTES */}
                         {entry.notes && (
                             <div className="vd-field-group">
-                                <div className="vd-label">NOTES</div>
+                                <div className="vd-label">{t('detail.lbl_notes')}</div>
                                 <div className="vd-notes-box">
                                     {entry.notes}
                                 </div>
@@ -173,8 +174,8 @@ export function VaultDetail({ entry, onEdit, onDelete, onFavoriteToggle, onResto
 
                         {/* TIMESTAMPS */}
                         <div className="vd-timestamps">
-                            <span>Created: {formatDate(entry.created_at)}</span>
-                            <span>Modified: {formatDate(entry.updated_at)}</span>
+                            <span>{t('detail.lbl_created')}: {formatDate(entry.created_at)}</span>
+                            <span>{t('detail.lbl_modified')}: {formatDate(entry.updated_at)}</span>
                         </div>
                     </div>
                 </div>
