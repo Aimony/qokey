@@ -46,6 +46,7 @@
         "folders": "FOLDERS",
         "password_generator": "Password Generator",
         "change_master_password": "Change Master Password",
+        "open_vault_folder": "Open Data Folder",
         "lock_vault": "Lock Vault"
     },
     "vault": {

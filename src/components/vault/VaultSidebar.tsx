@@ -13,7 +13,8 @@ import {
     UnlockOutlined,
     BulbFilled,
     BulbOutlined,
-    GlobalOutlined
+    GlobalOutlined,
+    FolderOpenOutlined
 } from '@ant-design/icons'
 import { useTheme } from '../../contexts/ThemeContext'
 
@@ -29,6 +30,7 @@ interface VaultSidebarProps {
     counts: { all: number, favorites: number, trash: number }
     folders: { id: string, name: string, icon: string | null }[]
     onAddFolder: () => void
+    onOpenVaultFolder: () => void
 }
 
 export function VaultSidebar({
@@ -41,6 +43,7 @@ export function VaultSidebar({
     counts,
     folders,
     onAddFolder,
+    onOpenVaultFolder,
 }: VaultSidebarProps) {
     const { theme, toggleTheme } = useTheme()
     const { t, i18n } = useTranslation()
@@ -73,6 +76,12 @@ export function VaultSidebar({
             icon: <KeyOutlined />,
             label: t('sidebar.change_master_password'),
             onClick: onChangePassword,
+        },
+        {
+            key: 'open_folder',
+            icon: <FolderOpenOutlined />,
+            label: t('sidebar.open_vault_folder'),
+            onClick: onOpenVaultFolder,
         },
         {
             type: 'divider',

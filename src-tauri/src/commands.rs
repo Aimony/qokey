@@ -408,3 +408,38 @@ pub fn delete_folder(id: String, state: State<'_, AppState>) -> Result<(), Strin
     Ok(())
 }
 
+/// Open the folder containing the vault file in the default file manager
+#[tauri::command]
+pub fn open_vault_folder() -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    if let Some(parent) = path.parent() {
+        if parent.exists() {
+            #[cfg(target_os = "windows")]
+            {
+                std::process::Command::new("explorer")
+                    .arg(parent)
+                    .spawn()
+                    .map_err(|e| format!("Failed to open folder: {}", e))?;
+            }
+            #[cfg(target_os = "macos")]
+            {
+                std::process::Command::new("open")
+                    .arg(parent)
+                    .spawn()
+                    .map_err(|e| format!("Failed to open folder: {}", e))?;
+            }
+            #[cfg(target_os = "linux")]
+            {
+                std::process::Command::new("xdg-open")
+                    .arg(parent)
+                    .spawn()
+                    .map_err(|e| format!("Failed to open folder: {}", e))?;
+            }
+        } else {
+            return Err("Folder does not exist".to_string());
+        }
+    } else {
+        return Err("No parent directory".to_string());
+    }
+    Ok(())
+}

@@ -46,6 +46,7 @@
         "folders": "文件夹",
         "password_generator": "密码生成器",
         "change_master_password": "修改主密码",
+        "open_vault_folder": "打开数据文件夹",
         "lock_vault": "锁定保险库"
     },
     "vault": {

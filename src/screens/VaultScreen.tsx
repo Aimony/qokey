@@ -242,6 +242,14 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       handleAddFolder()
       if (isMobile || isTablet) setShowMobileSidebar(false)
     },
+    onOpenVaultFolder: async () => {
+      try {
+        await invoke('open_vault_folder')
+      } catch (e) {
+        message.error('Failed to open folder')
+      }
+      if (isMobile || isTablet) setShowMobileSidebar(false)
+    },
   }
 
   return (

@@ -34,6 +34,7 @@ pub fn run() {
             commands::get_folders,
             commands::add_folder,
             commands::delete_folder,
+            commands::open_vault_folder,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
