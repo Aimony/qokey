@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   width: 100%;
   max-width: 420px;
   animation: fadeIn var(--transition-default) ease;
@@ -75,86 +75,123 @@
   color: white;
 }
 
-/* ── Key grid ── */
-.vk-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
+/* ── Keyboard Body & Rows ── */
+.vk-keyboard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   width: 100%;
 }
 
+.vk-layer-alpha,
+.vk-layer-digits,
+.vk-layer-symbols {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vk-row {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.vk-row-bottom {
+  margin-top: 0;
+}
+
+/* ── Keys ── */
 .vk-key {
-  aspect-ratio: 1;
+  flex: 1;
+  min-height: 44px;
+  padding: 0;
   border: 1px solid var(--border-subtle);
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
   font-family: var(--font-family);
   font-weight: 500;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Security: no hover/active visual feedback to prevent screen recording inference */
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 150ms ease, transform 100ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .vk-key:active {
-  background: var(--bg-tertiary);
+  background: var(--bg-secondary);
+  transform: scale(0.96);
 }
 
-/* ── Action row ── */
-.vk-actions {
-  display: flex;
-  gap: var(--space-sm);
-  width: 100%;
-}
-
-.vk-action-key {
-  flex: 1;
-  padding: var(--space-md);
-  border: 1px solid var(--border-subtle);
+.vk-key-func {
+  flex: 1.5;
+  /* Slightly wider */
   background: var(--bg-secondary);
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
-  font-family: var(--font-family);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  font-weight: 600;
 }
 
-.vk-action-key.active {
+.vk-key-func.active {
   background: var(--accent-primary);
   color: white;
   border-color: var(--accent-primary);
 }
 
-.vk-shuffle {
-  flex: 0.7;
+.vk-key-subfunc {
+  flex: 1.25;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+.vk-key-space {
+  flex: 4;
+  /* Much wider for space bar */
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* ── Submit Button ── */
 .vk-submit {
-  flex: 2;
-  padding: var(--space-md);
+  flex: 3;
+  min-height: 44px;
   border: none;
   background: var(--accent-primary);
   color: white;
   font-size: var(--font-size-base);
   font-family: var(--font-family);
   font-weight: 600;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition-fast);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.vk-submit:hover:not(:disabled) {
-  background: var(--accent-primary-hover);
+.vk-submit:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .vk-submit:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ── Layers specifics ── */
+.vk-layer-digits .vk-key {
+  min-height: 52px;
+  /* Taller keys for numpad */
+  font-size: var(--font-size-xl);
 }
 
 /* ── Cancel ── */

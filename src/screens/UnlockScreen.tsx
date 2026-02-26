@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import {
+  SafetyOutlined,
+  LockFilled
+} from '@ant-design/icons'
 import { VirtualKeyboard } from '../components/VirtualKeyboard'
-import { Alert, Spin } from 'antd' // Typography causes warning if destructuring isn't from explicit Typography
-import { Typography } from 'antd'
-import { CheckCircleOutlined } from '@ant-design/icons'
 import './UnlockScreen.css'
 
 interface UnlockScreenProps {
@@ -13,20 +14,24 @@ interface UnlockScreenProps {
 
 export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+
   const [confirmMode, setConfirmMode] = useState(false)
   const [firstPassword, setFirstPassword] = useState<Uint8Array | null>(null)
+  const [attempts, setAttempts] = useState(5)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (passwordBytes: Uint8Array) => {
     setError('')
-    setLoading(true)
+    setIsSubmitting(true)
+
+    // 强制显示一段时间的加载动画
+    await new Promise(resolve => setTimeout(resolve, 500))
 
     try {
       if (!vaultExists) {
         if (!confirmMode) {
           setFirstPassword(passwordBytes)
           setConfirmMode(true)
-          setLoading(false)
           return
         }
 
@@ -40,7 +45,6 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           setFirstPassword(null)
           crypto.getRandomValues(passwordBytes)
           if (firstPassword) crypto.getRandomValues(firstPassword)
-          setLoading(false)
           return
         }
 
@@ -57,6 +61,9 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
       crypto.getRandomValues(passwordBytes)
       if (firstPassword) crypto.getRandomValues(firstPassword)
 
+      if (vaultExists) {
+        setAttempts(prev => Math.max(0, prev - 1))
+      }
       if (typeof e === 'string' && e.includes('invalid password')) {
         setError('Incorrect master password')
       } else {
@@ -65,7 +72,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
       setConfirmMode(false)
       setFirstPassword(null)
     } finally {
-      setLoading(false)
+      setIsSubmitting(false)
     }
   }
 
@@ -78,83 +85,69 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
   }
 
   return (
-    <div className="unlock-screen">
-      <div className="unlock-content animate-slide-up">
-        <div className="unlock-brand">
-          <div className="unlock-icon">
-            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-              <rect
-                x="8"
-                y="20"
-                width="32"
-                height="24"
-                rx="4"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                fill="none"
-              />
-              <path
-                d="M16 20V14a8 8 0 0 1 16 0v6"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <circle cx="24" cy="32" r="3" fill="currentColor" />
-              <line
-                x1="24"
-                y1="35"
-                x2="24"
-                y2="39"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          <Typography.Title level={2} className="unlock-title" style={{ margin: 0, marginTop: 16 }}>
-            qokey
-          </Typography.Title>
-          <Typography.Text className="unlock-subtitle" type="secondary">
-            {!vaultExists
-              ? confirmMode
-                ? 'Confirm your master password'
-                : 'Create your master password'
-              : 'Enter your master password'}
-          </Typography.Text>
+    <div className="us-container">
+      {/* ── Header ── */}
+      <header className="us-header">
+        <div className="us-brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L15 9H22L16 14L18 21L12 17L6 21L8 14L2 9H9L12 2Z" fill="#3B82F6" />
+            <path d="M12 22V17M12 2V9M2 9H9M22 9H15M6 21L10 16M18 21L14 16M18 3L14 8M6 3L10 8" stroke="#1E3A8A" strokeWidth="1" />
+          </svg>
+          <span className="us-brand-text">Qokey</span>
         </div>
+      </header>
 
-        {error && (
-          <Alert
-            message={error}
-            type="error"
-            showIcon
-            className="animate-fade-in"
-            style={{ marginBottom: 24, textAlign: 'left' }}
-          />
-        )}
-
-        {loading && (
-          <div className="unlock-loading">
-            <Spin size="large" tip="Deriving key..." />
+      {/* ── Main content ── */}
+      <main className="us-main">
+        <div className="us-unlock-box">
+          <div className="us-lock-circle">
+            <LockFilled style={{ fontSize: '24px', color: '#94A3B8' }} />
           </div>
-        )}
 
-        {!loading && (
-          <VirtualKeyboard
-            onSubmit={handleSubmit}
-            onCancel={confirmMode ? handleCancelConfirm : undefined}
-            submitLabel={
-              !vaultExists ? (confirmMode ? 'Confirm & Create' : 'Set Password') : 'Unlock'
-            }
-          />
-        )}
+          <h1 className="us-title">
+            {!vaultExists ? (confirmMode ? 'Confirm Master Password' : 'Setup Your Vault') : 'Unlock Your Vault'}
+          </h1>
+          <p className="us-subtitle">Zero-Knowledge Architecture</p>
 
-        <div className="unlock-badge">
-          <CheckCircleOutlined style={{ marginRight: 6, color: '#10b981' }} />
-          Zero-Knowledge • Offline • Encrypted
+          <div className={`us-status-card ${error ? 'us-status-error' : ''}`}>
+            <div className="us-status-left">
+              <SafetyOutlined className="us-status-icon" />
+              <div className="us-status-info">
+                <div className="us-status-title">
+                  {error ? 'ERROR' : (!vaultExists ? 'VAULT SETUP' : 'VAULT LOCKED')}
+                </div>
+                <div className="us-status-desc">
+                  {error ? error : 'AES-256-GCM Encrypted'}
+                </div>
+              </div>
+            </div>
+            <div className="us-status-right">
+              {vaultExists && <span className="us-scan-link">Scan Key File?</span>}
+            </div>
+          </div>
+
+          <div className="us-form">
+            <div className="us-input-group">
+              <label>Master Password</label>
+
+              {vaultExists && (
+                <div className="us-attempts">
+                  Attempts remaining: <span>{attempts}</span>
+                </div>
+              )}
+
+              <VirtualKeyboard
+                onSubmit={handleSubmit}
+                onCancel={confirmMode ? handleCancelConfirm : undefined}
+                loading={isSubmitting}
+                submitLabel={
+                  !vaultExists ? (confirmMode ? 'Confirm & Initialize' : 'Initialize New Vault') : 'Decrypt Vault'
+                }
+              />
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }
