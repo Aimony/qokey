@@ -6,24 +6,24 @@ import en from './locales/en.json'
 import zh from './locales/zh.json'
 
 const resources = {
-    en: {
-        translation: en
-    },
-    zh: {
-        translation: zh
-    }
+  en: {
+    translation: en
+  },
+  zh: {
+    translation: zh
+  }
 }
 
 i18n
-    .use(LanguageDetector)
-    .use(initReactI18next)
-    .init({
-        resources,
-        lng: 'zh', // 默认语言为中文
-        fallbackLng: 'zh',
-        interpolation: {
-            escapeValue: false // react 已经默认防注入了
-        }
-    })
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    resources,
+    lng: 'zh', // 默认语言为中文
+    fallbackLng: 'zh',
+    interpolation: {
+      escapeValue: false // react 已经默认防注入了
+    }
+  })
 
 export default i18n

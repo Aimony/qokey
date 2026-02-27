@@ -9,24 +9,138 @@ interface VirtualKeyboardProps {
   loading?: boolean
 }
 
-const ALPHA_KEYS_QWERTY = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'z', 'x', 'c', 'v', 'b', 'n', 'm']
+const ALPHA_KEYS_QWERTY = [
+  'q',
+  'w',
+  'e',
+  'r',
+  't',
+  'y',
+  'u',
+  'i',
+  'o',
+  'p',
+  'a',
+  's',
+  'd',
+  'f',
+  'g',
+  'h',
+  'j',
+  'k',
+  'l',
+  'z',
+  'x',
+  'c',
+  'v',
+  'b',
+  'n',
+  'm'
+]
 const DIGIT_KEYS_PAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
-const SYMBOL_KEYS_STD = ['!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '-', '_', '=', '+', '[', ']', '{', '}', ';', ':', '\'', '"', ',', '.', '/', '?']
+const SYMBOL_KEYS_STD = [
+  '!',
+  '@',
+  '#',
+  '$',
+  '%',
+  '^',
+  '&',
+  '*',
+  '(',
+  ')',
+  '-',
+  '_',
+  '=',
+  '+',
+  '[',
+  ']',
+  '{',
+  '}',
+  ';',
+  ':',
+  "'",
+  '"',
+  ',',
+  '.',
+  '/',
+  '?'
+]
 
 const ShuffleIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="16 3 21 3 21 8"></polyline>
+    <line x1="4" y1="20" x2="21" y2="3"></line>
+    <polyline points="21 16 21 21 16 21"></polyline>
+    <line x1="15" y1="15" x2="21" y2="21"></line>
+    <line x1="4" y1="4" x2="9" y2="9"></line>
+  </svg>
 )
 
 const KeyboardIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="6" y1="12" x2="6.01" y2="12"></line><line x1="10" y1="12" x2="10.01" y2="12"></line><line x1="14" y1="12" x2="14.01" y2="12"></line><line x1="18" y1="12" x2="18.01" y2="12"></line><line x1="8" y1="16" x2="16" y2="16"></line></svg>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+    <line x1="6" y1="8" x2="6.01" y2="8"></line>
+    <line x1="10" y1="8" x2="10.01" y2="8"></line>
+    <line x1="14" y1="8" x2="14.01" y2="8"></line>
+    <line x1="18" y1="8" x2="18.01" y2="8"></line>
+    <line x1="6" y1="12" x2="6.01" y2="12"></line>
+    <line x1="10" y1="12" x2="10.01" y2="12"></line>
+    <line x1="14" y1="12" x2="14.01" y2="12"></line>
+    <line x1="18" y1="12" x2="18.01" y2="12"></line>
+    <line x1="8" y1="16" x2="16" y2="16"></line>
+  </svg>
 )
 
 const ShiftIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v18" /><path d="m5 10 7-7 7 7" /></svg>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 3v18" />
+    <path d="m5 10 7-7 7 7" />
+  </svg>
 )
 
 const BackspaceIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+    <line x1="18" y1="9" x2="12" y2="15"></line>
+    <line x1="12" y1="9" x2="18" y2="15"></line>
+  </svg>
 )
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -35,7 +149,7 @@ function shuffleArray<T>(arr: T[]): T[] {
   crypto.getRandomValues(buf)
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = buf[i] % (i + 1)
-      ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
   }
   return shuffled
 }
@@ -108,8 +222,6 @@ export function VirtualKeyboard({
     reshuffleAll()
   }
 
-
-
   return (
     <div className="vk-container">
       {/* Password length indicator */}
@@ -154,7 +266,10 @@ export function VirtualKeyboard({
                 <button
                   key={`alpha-0-${idx}`}
                   className="vk-key"
-                  onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
                   tabIndex={-1}
                 >
                   {shiftActive ? char.toUpperCase() : char}
@@ -167,7 +282,10 @@ export function VirtualKeyboard({
                 <button
                   key={`alpha-1-${idx}`}
                   className="vk-key"
-                  onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
                   tabIndex={-1}
                 >
                   {shiftActive ? char.toUpperCase() : char}
@@ -178,7 +296,10 @@ export function VirtualKeyboard({
             <div className="vk-row">
               <button
                 className={`vk-key vk-key-func ${shiftActive ? 'active' : ''}`}
-                onPointerDown={(e) => { e.preventDefault(); setShiftActive(!shiftActive); }}
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  setShiftActive(!shiftActive)
+                }}
                 tabIndex={-1}
               >
                 <ShiftIcon />
@@ -187,7 +308,10 @@ export function VirtualKeyboard({
                 <button
                   key={`alpha-2-${idx}`}
                   className="vk-key"
-                  onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
                   tabIndex={-1}
                 >
                   {shiftActive ? char.toUpperCase() : char}
@@ -195,7 +319,10 @@ export function VirtualKeyboard({
               ))}
               <button
                 className="vk-key vk-key-func"
-                onPointerDown={(e) => { e.preventDefault(); handleBackspace(); }}
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  handleBackspace()
+                }}
                 tabIndex={-1}
               >
                 <BackspaceIcon />
@@ -208,25 +335,81 @@ export function VirtualKeyboard({
           <div className="vk-layer-digits">
             <div className="vk-row">
               {digitKeys.slice(0, 3).map((char, idx) => (
-                <button key={`digit-0-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`digit-0-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
             </div>
             <div className="vk-row">
               {digitKeys.slice(3, 6).map((char, idx) => (
-                <button key={`digit-1-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`digit-1-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
             </div>
             <div className="vk-row">
               {digitKeys.slice(6, 9).map((char, idx) => (
-                <button key={`digit-2-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`digit-2-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
             </div>
             <div className="vk-row">
-              <button className="vk-key vk-key-func" onPointerDown={(e) => { e.preventDefault(); setActiveLayer('symbols'); }} tabIndex={-1}>#+=</button>
+              <button
+                className="vk-key vk-key-func"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  setActiveLayer('symbols')
+                }}
+                tabIndex={-1}
+              >
+                #+=
+              </button>
               {digitKeys.slice(9, 10).map((char, idx) => (
-                <button key={`digit-3-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`digit-3-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
-              <button className="vk-key vk-key-func" onPointerDown={(e) => { e.preventDefault(); handleBackspace(); }} tabIndex={-1}>
+              <button
+                className="vk-key vk-key-func"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  handleBackspace()
+                }}
+                tabIndex={-1}
+              >
                 <BackspaceIcon />
               </button>
             </div>
@@ -237,22 +420,68 @@ export function VirtualKeyboard({
           <div className="vk-layer-symbols">
             <div className="vk-row">
               {symbolKeys.slice(0, 10).map((char, idx) => (
-                <button key={`sym-0-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`sym-0-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
             </div>
             <div className="vk-row">
               <div style={{ flex: 0.5 }}></div>
               {symbolKeys.slice(10, 19).map((char, idx) => (
-                <button key={`sym-1-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`sym-1-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
               <div style={{ flex: 0.5 }}></div>
             </div>
             <div className="vk-row">
-              <button className="vk-key vk-key-func" onPointerDown={(e) => { e.preventDefault(); setActiveLayer('digits'); }} tabIndex={-1}>123</button>
+              <button
+                className="vk-key vk-key-func"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  setActiveLayer('digits')
+                }}
+                tabIndex={-1}
+              >
+                123
+              </button>
               {symbolKeys.slice(19, 26).map((char, idx) => (
-                <button key={`sym-2-${idx}`} className="vk-key" onPointerDown={(e) => { e.preventDefault(); handleKeyPress(char); }} tabIndex={-1}>{char}</button>
+                <button
+                  key={`sym-2-${idx}`}
+                  className="vk-key"
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    handleKeyPress(char)
+                  }}
+                  tabIndex={-1}
+                >
+                  {char}
+                </button>
               ))}
-              <button className="vk-key vk-key-func" onPointerDown={(e) => { e.preventDefault(); handleBackspace(); }} tabIndex={-1}>
+              <button
+                className="vk-key vk-key-func"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  handleBackspace()
+                }}
+                tabIndex={-1}
+              >
                 <BackspaceIcon />
               </button>
             </div>
@@ -264,35 +493,50 @@ export function VirtualKeyboard({
           <div className="vk-row vk-row-bottom">
             <button
               className="vk-key vk-key-subfunc"
-              onPointerDown={(e) => { e.preventDefault(); reshuffleAll(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                reshuffleAll()
+              }}
               tabIndex={-1}
             >
               <ShuffleIcon />
             </button>
             <button
               className="vk-key vk-key-subfunc"
-              onPointerDown={(e) => { e.preventDefault(); resetToStandard(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                resetToStandard()
+              }}
               tabIndex={-1}
             >
               <KeyboardIcon />
             </button>
             <button
               className="vk-key vk-key-space"
-              onPointerDown={(e) => { e.preventDefault(); handleKeyPress(' '); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                handleKeyPress(' ')
+              }}
               tabIndex={-1}
             >
               Space
             </button>
             <button
               className="vk-key vk-key-func"
-              onPointerDown={(e) => { e.preventDefault(); handleClear(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                handleClear()
+              }}
               tabIndex={-1}
             >
               Clear
             </button>
             <button
               className="vk-submit"
-              onPointerDown={(e) => { e.preventDefault(); handleSubmit(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                handleSubmit()
+              }}
               disabled={length === 0 || loading}
               tabIndex={-1}
             >
@@ -304,28 +548,40 @@ export function VirtualKeyboard({
           <div className="vk-row vk-row-bottom">
             <button
               className="vk-key vk-key-subfunc"
-              onPointerDown={(e) => { e.preventDefault(); reshuffleAll(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                reshuffleAll()
+              }}
               tabIndex={-1}
             >
               <ShuffleIcon />
             </button>
             <button
               className="vk-key vk-key-subfunc"
-              onPointerDown={(e) => { e.preventDefault(); resetToStandard(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                resetToStandard()
+              }}
               tabIndex={-1}
             >
               <KeyboardIcon />
             </button>
             <button
               className="vk-key vk-key-func"
-              onPointerDown={(e) => { e.preventDefault(); handleClear(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                handleClear()
+              }}
               tabIndex={-1}
             >
               Clear
             </button>
             <button
               className="vk-submit"
-              onPointerDown={(e) => { e.preventDefault(); handleSubmit(); }}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                handleSubmit()
+              }}
               disabled={length === 0 || loading}
               tabIndex={-1}
             >

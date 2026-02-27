@@ -4,7 +4,13 @@
   flex-direction: column;
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   position: relative;
   overflow: hidden;
 }
@@ -109,7 +115,7 @@
 
 .us-lock-icon {
   font-size: 24px;
-  color: #94A3B8;
+  color: #94a3b8;
 }
 
 .us-title {
@@ -262,7 +268,11 @@
 .us-submit-btn {
   height: 48px !important;
   border-radius: 8px !important;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover)) !important;
+  background: linear-gradient(
+    135deg,
+    var(--accent-primary),
+    var(--accent-primary-hover)
+  ) !important;
   border: none !important;
   font-weight: 600 !important;
   font-size: 1rem !important;

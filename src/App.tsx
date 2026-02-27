@@ -11,7 +11,7 @@ function App() {
   const [vaultExists, setVaultExists] = useState(false)
 
   useEffect(() => {
-    ; (async () => {
+    ;(async () => {
       try {
         const exists = await invoke<boolean>('check_vault_exists')
         setVaultExists(exists)

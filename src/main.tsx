@@ -10,8 +10,8 @@ import './i18n'
 import { useTranslation } from 'react-i18next'
 
 const ThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { theme: currentTheme } = useTheme();
-  const { i18n } = useTranslation();
+  const { theme: currentTheme } = useTheme()
+  const { i18n } = useTranslation()
 
   return (
     <ConfigProvider
@@ -25,31 +25,34 @@ const ThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           colorBgElevated: currentTheme === 'light' ? '#ffffff' : '#1a2035',
           colorText: currentTheme === 'light' ? '#0f172a' : '#f1f5f9',
           colorTextSecondary: currentTheme === 'light' ? '#475569' : '#94a3b8',
-          colorBorder: currentTheme === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.12)',
+          colorBorder:
+            currentTheme === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.12)',
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
           borderRadius: 8,
-          controlHeight: 40,
+          controlHeight: 40
         },
         components: {
           Modal: {
             contentBg: currentTheme === 'light' ? '#ffffff' : '#111827',
-            headerBg: currentTheme === 'light' ? '#ffffff' : '#111827',
+            headerBg: currentTheme === 'light' ? '#ffffff' : '#111827'
           },
           Input: {
             colorBgContainer: currentTheme === 'light' ? '#ffffff' : 'rgba(15, 20, 35, 0.8)',
-            colorBorder: currentTheme === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.2)',
+            colorBorder:
+              currentTheme === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.2)'
           },
           Select: {
             colorBgContainer: currentTheme === 'light' ? '#ffffff' : 'rgba(15, 20, 35, 0.8)',
-            colorBorder: currentTheme === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.2)',
+            colorBorder:
+              currentTheme === 'light' ? 'rgba(15, 23, 42, 0.12)' : 'rgba(148, 163, 184, 0.2)'
           }
         }
       }}
     >
       {children}
     </ConfigProvider>
-  );
-};
+  )
+}
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

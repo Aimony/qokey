@@ -1,6 +1,6 @@
 # qokey
 
-Qokey is a secure, local, encrypted password manager built with **Tauri**, **React**, and **TypeScript**. 
+Qokey is a secure, local, encrypted password manager built with **Tauri**, **React**, and **TypeScript**.
 
 It prioritizes your privacy by storing all data locally on your device, heavily encrypted.
 
@@ -23,17 +23,19 @@ The vault data is stored encrypted on the disk using industry-standard cryptogra
 - **In-Memory Security**: The `zeroize` crate is used to securely wipe sensitive data (like plaintext passwords and encryption keys) from memory as soon as they are no longer needed.
 
 ### Where is my data?
+
 Your encrypted vault is saved in your local user app data folder:
+
 - **Windows**: `%APPDATA%\qokey\vault.dat`
 - **Linux/macOS**: `~/.config/qokey/vault.dat`
 
-*Only someone with your exact master password can unlock this file.*
+_Only someone with your exact master password can unlock this file._
 
 ### Why is it safe from cracking?
 
 Qokey uses multi-layered protection to prevent your password from being cracked:
 
-1.  **Anti-Brute Force & Rainbow Tables**: 
+1.  **Anti-Brute Force & Rainbow Tables**:
     - The **Argon2id** algorithm is heavily configured requiring high RAM (`64MB`) and multiple compute iterations per single guess. This completely nullifies attackers using high-concurrency GPU clusters to guess thousands of passwords per second.
     - A random **16-byte Salt** guarantees your key is unique every time. Even if you use a common password, a pre-computed dictionary (Rainbow Table) attack is completely useless against your file.
 2.  **Ciphertext Recovery Resistance**: The underlying bulk data encryption uses **XChaCha20-Poly1305** with a 256-bit key length. Poly1305 additionally provides message authentication (MAC), so if the vault file is tampered with by even a single byte, it immediately throws an error and rejects decryption.
@@ -44,6 +46,7 @@ Qokey uses multi-layered protection to prevent your password from being cracked:
 ## Setup & Development
 
 ### Prerequisites
+
 - [Node.js](https://nodejs.org/) (Use `pnpm` as the package manager)
 - [Rust](https://www.rust-lang.org/tools/install)
 - [Tauri Prerequisites](https://tauri.app/v1/guides/getting-started/prerequisites)
@@ -51,16 +54,19 @@ Qokey uses multi-layered protection to prevent your password from being cracked:
 ### Commands
 
 Install dependencies:
+
 ```bash
 pnpm install
 ```
 
 Run the development server natively:
+
 ```bash
 pnpm tauri dev
 ```
 
 Build for production:
+
 ```bash
 pnpm tauri build
 ```

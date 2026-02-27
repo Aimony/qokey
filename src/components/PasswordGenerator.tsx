@@ -1,6 +1,17 @@
 import { useState, useCallback, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { Modal, Slider, Checkbox, Button, Input, Space, Typography, Progress, message, Grid } from 'antd'
+import {
+  Modal,
+  Slider,
+  Checkbox,
+  Button,
+  Input,
+  Space,
+  Typography,
+  Progress,
+  message,
+  Grid
+} from 'antd'
 import { useTranslation } from 'react-i18next'
 import { CopyOutlined, CheckOutlined, ReloadOutlined } from '@ant-design/icons'
 
@@ -55,7 +66,7 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
       setTimeout(async () => {
         try {
           await navigator.clipboard.writeText('')
-        } catch { }
+        } catch {}
       }, 30000)
       setTimeout(() => setCopied(false), 2000)
     }
@@ -97,7 +108,6 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
       }}
     >
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
-
         {/* Password Display & Actions */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <Space.Compact style={{ width: '100%', height: 52 }}>
@@ -114,7 +124,13 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
             />
             <Button
               style={{ height: '100%', width: 56 }}
-              icon={copied ? <CheckOutlined style={{ fontSize: 18 }} /> : <CopyOutlined style={{ fontSize: 18 }} />}
+              icon={
+                copied ? (
+                  <CheckOutlined style={{ fontSize: 18 }} />
+                ) : (
+                  <CopyOutlined style={{ fontSize: 18 }} />
+                )
+              }
               onClick={handleCopy}
               disabled={!password}
             />
@@ -153,20 +169,37 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
 
         {/* Length Controls */}
         <div style={{ marginTop: '-8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 8
+            }}
+          >
             <Text style={{ fontSize: '1rem' }}>{t('generator.length')}</Text>
-            <Text strong style={{ fontSize: '1.1rem' }}>{length}</Text>
+            <Text strong style={{ fontSize: '1.1rem' }}>
+              {length}
+            </Text>
           </div>
-          <Slider min={8} max={64} value={length} onChange={setLength} tooltip={{ formatter: null }} />
+          <Slider
+            min={8}
+            max={64}
+            value={length}
+            onChange={setLength}
+            tooltip={{ formatter: null }}
+          />
         </div>
 
         {/* Options */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '16px 24px',
-          marginTop: '8px'
-        }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '16px 24px',
+            marginTop: '8px'
+          }}
+        >
           <Checkbox checked={lowercase} onChange={(e) => setLowercase(e.target.checked)}>
             <span style={{ fontSize: '0.95rem' }}>{t('generator.lower')}</span>
           </Checkbox>
@@ -182,12 +215,20 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
         </div>
 
         {/* Footer Actions */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
+        <div
+          style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}
+        >
           <Button size="large" onClick={onClose} style={{ minWidth: 80 }}>
             {t('generator.btn_cancel')}
           </Button>
           {onUse ? (
-            <Button type="primary" size="large" onClick={handleUse} disabled={!password} style={{ minWidth: 100 }}>
+            <Button
+              type="primary"
+              size="large"
+              onClick={handleUse}
+              disabled={!password}
+              style={{ minWidth: 100 }}
+            >
               {t('generator.btn_use')}
             </Button>
           ) : (
@@ -196,7 +237,6 @@ export function PasswordGenerator({ onUse, onClose }: PasswordGeneratorProps) {
             </Button>
           )}
         </div>
-
       </Space>
     </Modal>
   )

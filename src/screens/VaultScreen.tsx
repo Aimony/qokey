@@ -79,7 +79,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
   const handleDelete = async (id: string) => {
     try {
       // Check if already in trash
-      const entry = entries.find(e => e.id === id)
+      const entry = entries.find((e) => e.id === id)
       if (entry?.trash) {
         await invoke('delete_entry', { id })
         message.success('Entry permanently deleted')
@@ -183,17 +183,15 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     }
   }
 
-
-
   // Filter entries based on activeTab
-  let visibleEntries = entries.filter(e => !e.trash) // default for all
+  let visibleEntries = entries.filter((e) => !e.trash) // default for all
   if (activeTab === 'trash') {
-    visibleEntries = entries.filter(e => e.trash)
+    visibleEntries = entries.filter((e) => e.trash)
   } else if (activeTab === 'favorites') {
-    visibleEntries = entries.filter(e => e.favorite && !e.trash)
+    visibleEntries = entries.filter((e) => e.favorite && !e.trash)
   } else if (activeTab !== 'all') {
     // it's a folder id
-    visibleEntries = entries.filter(e => e.folder_id === activeTab && !e.trash)
+    visibleEntries = entries.filter((e) => e.folder_id === activeTab && !e.trash)
   }
 
   const handleAddFolder = () => {
@@ -251,9 +249,9 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       if (isMobile || isTablet) setShowMobileSidebar(false)
     },
     counts: {
-      all: entries.filter(e => !e.trash).length,
-      favorites: entries.filter(e => e.favorite && !e.trash).length,
-      trash: entries.filter(e => e.trash).length,
+      all: entries.filter((e) => !e.trash).length,
+      favorites: entries.filter((e) => e.favorite && !e.trash).length,
+      trash: entries.filter((e) => e.trash).length
     },
     folders: folders,
     onAddFolder: () => {
@@ -269,11 +267,13 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       if (isMobile || isTablet) setShowMobileSidebar(false)
     },
     onRenameFolder: handleRenameFolder,
-    onColorFolder: handleColorFolder,
+    onColorFolder: handleColorFolder
   }
 
   return (
-    <div className={`vault-screen-wrapper ${isMobile ? 'is-mobile' : ''} ${isTablet ? 'is-tablet' : ''} ${isDesktop ? 'is-desktop' : ''}`}>
+    <div
+      className={`vault-screen-wrapper ${isMobile ? 'is-mobile' : ''} ${isTablet ? 'is-tablet' : ''} ${isDesktop ? 'is-desktop' : ''}`}
+    >
       {/* Inline Sidebar for Desktop */}
       <div className="vs-sidebar-container">
         <VaultSidebar {...sidebarProps} />
@@ -304,8 +304,8 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
         <VaultDetail
           entry={selectedEntry}
-          folderName={folders.find(f => f.id === selectedEntry?.folder_id)?.name}
-          folderColor={folders.find(f => f.id === selectedEntry?.folder_id)?.color}
+          folderName={folders.find((f) => f.id === selectedEntry?.folder_id)?.name}
+          folderColor={folders.find((f) => f.id === selectedEntry?.folder_id)?.color}
           isActive={!!selectedId}
           onEdit={() => setView('edit')}
           onDelete={handleDelete}
@@ -318,7 +318,11 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}
 
       <Modal
-        title={<span style={{ color: 'var(--text-primary)', fontSize: isMobile ? '1.1rem' : '1.25rem' }}>{t('master_password.title')}</span>}
+        title={
+          <span style={{ color: 'var(--text-primary)', fontSize: isMobile ? '1.1rem' : '1.25rem' }}>
+            {t('master_password.title')}
+          </span>
+        }
         open={showChangePassword}
         onOk={handleChangePassword}
         onCancel={() => {
@@ -393,21 +397,24 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       {(view === 'add' || (view === 'edit' && selectedEntry)) && (
         <EntryForm
           mode={view === 'add' ? 'add' : 'edit'}
-          folders={folders.map(f => ({ label: f.name, value: f.id }))}
+          folders={folders.map((f) => ({ label: f.name, value: f.id }))}
           initial={
             view === 'edit' && selectedEntry
               ? {
-                title: selectedEntry.title,
-                username: selectedEntry.username,
-                email: selectedEntry.email,
-                password: selectedEntry.password,
-                url: selectedEntry.url || undefined,
-                notes: selectedEntry.notes || undefined,
-                folder_id: selectedEntry.folder_id || undefined
-              }
+                  title: selectedEntry.title,
+                  username: selectedEntry.username,
+                  email: selectedEntry.email,
+                  password: selectedEntry.password,
+                  url: selectedEntry.url || undefined,
+                  notes: selectedEntry.notes || undefined,
+                  folder_id: selectedEntry.folder_id || undefined
+                }
               : {
-                folder_id: (activeTab !== 'all' && activeTab !== 'favorites' && activeTab !== 'trash') ? activeTab : undefined
-              }
+                  folder_id:
+                    activeTab !== 'all' && activeTab !== 'favorites' && activeTab !== 'trash'
+                      ? activeTab
+                      : undefined
+                }
           }
           onSubmit={view === 'add' ? handleAddSubmit : handleEditSubmit}
           onCancel={() => setView('list')}

@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { useTranslation } from 'react-i18next'
-import {
-  SafetyOutlined,
-  LockFilled,
-  BulbFilled,
-  BulbOutlined
-} from '@ant-design/icons'
+import { SafetyOutlined, LockFilled, BulbFilled, BulbOutlined } from '@ant-design/icons'
 import { Button } from 'antd'
 import { VirtualKeyboard } from '../components/VirtualKeyboard'
 import { useTheme } from '../contexts/ThemeContext'
@@ -32,7 +27,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
     setIsSubmitting(true)
 
     // 强制显示一段时间的加载动画
-    await new Promise(resolve => setTimeout(resolve, 500))
+    await new Promise((resolve) => setTimeout(resolve, 500))
 
     try {
       if (!vaultExists) {
@@ -69,7 +64,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
       if (firstPassword) crypto.getRandomValues(firstPassword)
 
       if (vaultExists) {
-        setAttempts(prev => Math.max(0, prev - 1))
+        setAttempts((prev) => Math.max(0, prev - 1))
       }
       if (typeof e === 'string' && e.includes('invalid password')) {
         setError(t('unlock.error_incorrect'))
@@ -98,7 +93,11 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
         <div className="us-brand">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M12 2L15 9H22L16 14L18 21L12 17L6 21L8 14L2 9H9L12 2Z" fill="#3B82F6" />
-            <path d="M12 22V17M12 2V9M2 9H9M22 9H15M6 21L10 16M18 21L14 16M18 3L14 8M6 3L10 8" stroke="#1E3A8A" strokeWidth="1" />
+            <path
+              d="M12 22V17M12 2V9M2 9H9M22 9H15M6 21L10 16M18 21L14 16M18 3L14 8M6 3L10 8"
+              stroke="#1E3A8A"
+              strokeWidth="1"
+            />
           </svg>
           <span className="us-brand-text">Qokey</span>
         </div>
@@ -129,7 +128,11 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           </div>
 
           <h1 className="us-title">
-            {!vaultExists ? (confirmMode ? t('unlock.init_confirm_title') : t('unlock.init_title')) : t('unlock.title')}
+            {!vaultExists
+              ? confirmMode
+                ? t('unlock.init_confirm_title')
+                : t('unlock.init_title')
+              : t('unlock.title')}
           </h1>
           <p className="us-subtitle">{t('unlock.subtitle')}</p>
 
@@ -138,11 +141,13 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
               <SafetyOutlined className="us-status-icon" />
               <div className="us-status-info">
                 <div className="us-status-title">
-                  {error ? t('unlock.status_error') : (!vaultExists ? t('unlock.status_setup') : t('unlock.status_locked'))}
+                  {error
+                    ? t('unlock.status_error')
+                    : !vaultExists
+                      ? t('unlock.status_setup')
+                      : t('unlock.status_locked')}
                 </div>
-                <div className="us-status-desc">
-                  {error ? error : t('unlock.status_desc')}
-                </div>
+                <div className="us-status-desc">{error ? error : t('unlock.status_desc')}</div>
               </div>
             </div>
             <div className="us-status-right">
@@ -156,7 +161,8 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
 
               {vaultExists && (
                 <div className="us-attempts">
-                  {t('unlock.attempts_left')}<span>{attempts}</span>
+                  {t('unlock.attempts_left')}
+                  <span>{attempts}</span>
                 </div>
               )}
 
@@ -165,7 +171,11 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
                 onCancel={confirmMode ? handleCancelConfirm : undefined}
                 loading={isSubmitting}
                 submitLabel={
-                  !vaultExists ? (confirmMode ? t('unlock.init_confirm_button') : t('unlock.init_button')) : t('unlock.unlock_button')
+                  !vaultExists
+                    ? confirmMode
+                      ? t('unlock.init_confirm_button')
+                      : t('unlock.init_button')
+                    : t('unlock.unlock_button')
                 }
               />
             </div>

@@ -88,11 +88,12 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         header: { borderBottom: 'none', padding: isMobile ? '16px 16px 0' : '24px 24px 0' }
       }}
     >
-
       <Form
         form={form}
         layout="vertical"
-        initialValues={initial || { title: '', username: '', email: '', password: '', url: '', notes: '' }}
+        initialValues={
+          initial || { title: '', username: '', email: '', password: '', url: '', notes: '' }
+        }
         onFinish={handleSubmit}
         className="ef-form-antd"
       >
@@ -101,7 +102,12 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           name="title"
           rules={[{ required: true, message: t('form.item_title_req') }]}
         >
-          <Input placeholder={t('form.item_title_ph')} size="large" autoComplete="off" spellCheck={false} />
+          <Input
+            placeholder={t('form.item_title_ph')}
+            size="large"
+            autoComplete="off"
+            spellCheck={false}
+          />
         </Form.Item>
 
         <Form.Item label={t('form.item_user')} name="username">
