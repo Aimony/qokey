@@ -56,7 +56,16 @@
         "no_data": "No item found",
         "lock": "Lock",
         "copy_success": "Copied successfully",
-        "copy_failed": "Copy failed"
+        "copy_failed": "Copy failed",
+        "filter_advanced": "Advanced Filter",
+        "filter_title": "Title",
+        "filter_username": "Username",
+        "filter_email": "Email",
+        "filter_notes": "Notes",
+        "filter_created": "Created Between",
+        "filter_updated": "Updated Between",
+        "filter_apply": "Apply",
+        "filter_reset": "Reset"
     },
     "form": {
         "title_add": "Add New Entry",

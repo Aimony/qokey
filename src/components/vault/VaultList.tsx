@@ -1,5 +1,6 @@
-import { Input, Empty, Button } from 'antd'
-import { SearchOutlined, FilterOutlined, MenuOutlined } from '@ant-design/icons'
+import { useState } from 'react'
+import { Input, Empty, Button, Popover, DatePicker, Form } from 'antd'
+import { SearchOutlined, FilterOutlined, MenuOutlined, UndoOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { EntryMeta } from '../../types'
 
@@ -11,6 +12,15 @@ interface VaultListProps {
     onSelect: (id: string) => void
     onToggleSidebar?: () => void
     showMenuButton?: boolean
+}
+
+interface FilterState {
+    title: string
+    username: string
+    email: string
+    notes: string
+    createdRange: [number, number] | null
+    updatedRange: [number, number] | null
 }
 
 const getInitial = (title: string) => title.charAt(0).toUpperCase()
@@ -41,12 +51,131 @@ export function VaultList({
     showMenuButton,
 }: VaultListProps) {
     const { t } = useTranslation()
-    const filtered = entries.filter((e) =>
-        e.title.toLowerCase().includes(search.toLowerCase()) ||
-        e.username.toLowerCase().includes(search.toLowerCase()) ||
-        e.email.toLowerCase().includes(search.toLowerCase()) ||
-        (e.url && e.url.toLowerCase().includes(search.toLowerCase()))
+    const [popoverOpen, setPopoverOpen] = useState(false)
+    const [advancedFilters, setAdvancedFilters] = useState<FilterState>({
+        title: '',
+        username: '',
+        email: '',
+        notes: '',
+        createdRange: null,
+        updatedRange: null
+    })
+
+    const resetFilters = () => {
+        setAdvancedFilters({
+            title: '',
+            username: '',
+            email: '',
+            notes: '',
+            createdRange: null,
+            updatedRange: null
+        })
+    }
+
+    const filtered = entries.filter((e) => {
+        const sl = search.toLowerCase()
+        const matchGlobal =
+            !search ||
+            e.title.toLowerCase().includes(sl) ||
+            e.username.toLowerCase().includes(sl) ||
+            e.email.toLowerCase().includes(sl) ||
+            (e.notes && e.notes.toLowerCase().includes(sl)) ||
+            (e.url && e.url.toLowerCase().includes(sl))
+
+        if (!matchGlobal) return false
+
+        if (advancedFilters.title && !e.title.toLowerCase().includes(advancedFilters.title.toLowerCase())) return false
+        if (advancedFilters.username && !e.username.toLowerCase().includes(advancedFilters.username.toLowerCase())) return false
+        if (advancedFilters.email && !e.email.toLowerCase().includes(advancedFilters.email.toLowerCase())) return false
+        if (advancedFilters.notes && !(e.notes || '').toLowerCase().includes(advancedFilters.notes.toLowerCase())) return false
+
+        if (advancedFilters.createdRange) {
+            const [start, end] = advancedFilters.createdRange
+            if (e.created_at < start || e.created_at > end) return false
+        }
+
+        if (advancedFilters.updatedRange) {
+            const [start, end] = advancedFilters.updatedRange
+            if (e.updated_at < start || e.updated_at > end) return false
+        }
+
+        return true
+    })
+
+    const filterContent = (
+        <div style={{ width: 300, padding: 8 }}>
+            <Form layout="vertical" size="small">
+                <Form.Item label={t('vault.filter_title')} style={{ marginBottom: 12 }}>
+                    <Input
+                        value={advancedFilters.title}
+                        onChange={e => setAdvancedFilters(prev => ({ ...prev, title: e.target.value }))}
+                        allowClear
+                    />
+                </Form.Item>
+                <Form.Item label={t('vault.filter_username')} style={{ marginBottom: 12 }}>
+                    <Input
+                        value={advancedFilters.username}
+                        onChange={e => setAdvancedFilters(prev => ({ ...prev, username: e.target.value }))}
+                        allowClear
+                    />
+                </Form.Item>
+                <Form.Item label={t('vault.filter_email')} style={{ marginBottom: 12 }}>
+                    <Input
+                        value={advancedFilters.email}
+                        onChange={e => setAdvancedFilters(prev => ({ ...prev, email: e.target.value }))}
+                        allowClear
+                    />
+                </Form.Item>
+                <Form.Item label={t('vault.filter_notes')} style={{ marginBottom: 12 }}>
+                    <Input
+                        value={advancedFilters.notes}
+                        onChange={e => setAdvancedFilters(prev => ({ ...prev, notes: e.target.value }))}
+                        allowClear
+                    />
+                </Form.Item>
+                <Form.Item label={t('vault.filter_created')} style={{ marginBottom: 12 }}>
+                    <DatePicker.RangePicker
+                        style={{ width: '100%' }}
+                        onChange={(dates: any) => {
+                            if (dates && dates[0] && dates[1]) {
+                                setAdvancedFilters(prev => ({ ...prev, createdRange: [dates[0].startOf('day').unix(), dates[1].endOf('day').unix()] }))
+                            } else {
+                                setAdvancedFilters(prev => ({ ...prev, createdRange: null }))
+                            }
+                        }}
+                    />
+                </Form.Item>
+                <Form.Item label={t('vault.filter_updated')} style={{ marginBottom: 16 }}>
+                    <DatePicker.RangePicker
+                        style={{ width: '100%' }}
+                        onChange={(dates: any) => {
+                            if (dates && dates[0] && dates[1]) {
+                                setAdvancedFilters(prev => ({ ...prev, updatedRange: [dates[0].startOf('day').unix(), dates[1].endOf('day').unix()] }))
+                            } else {
+                                setAdvancedFilters(prev => ({ ...prev, updatedRange: null }))
+                            }
+                        }}
+                    />
+                </Form.Item>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                    <Button icon={<UndoOutlined />} onClick={resetFilters}>
+                        {t('vault.filter_reset')}
+                    </Button>
+                    <Button type="primary" onClick={() => setPopoverOpen(false)}>
+                        {t('vault.filter_apply')}
+                    </Button>
+                </div>
+            </Form>
+        </div>
     )
+
+    const hasActiveFilters =
+        advancedFilters.title ||
+        advancedFilters.username ||
+        advancedFilters.email ||
+        advancedFilters.notes ||
+        advancedFilters.createdRange ||
+        advancedFilters.updatedRange;
 
     return (
         <div className="vault-list-col">
@@ -70,11 +199,24 @@ export function VaultList({
                         size="large"
                         className="vs-search-input"
                     />
-                    <Button
-                        type="text"
-                        icon={<FilterOutlined />}
-                        style={{ color: 'var(--text-secondary)', fontSize: '18px' }}
-                    />
+                    <Popover
+                        content={filterContent}
+                        title={t('vault.filter_advanced')}
+                        trigger="click"
+                        open={popoverOpen}
+                        onOpenChange={setPopoverOpen}
+                        placement="bottomRight"
+                    >
+                        <Button
+                            type="text"
+                            icon={<FilterOutlined />}
+                            style={{
+                                color: hasActiveFilters ? 'var(--text-primary)' : 'var(--text-secondary)',
+                                fontSize: '18px',
+                                background: hasActiveFilters ? 'rgba(99, 102, 241, 0.1)' : 'transparent'
+                            }}
+                        />
+                    </Popover>
                 </div>
             </div>
 

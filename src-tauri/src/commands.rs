@@ -36,6 +36,7 @@ pub struct EntryMeta {
     pub favorite: bool,
     pub trash: bool,
     pub folder_id: Option<String>,
+    pub notes: Option<String>,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -140,6 +141,7 @@ pub fn list_entries(state: State<'_, AppState>) -> Result<Vec<EntryMeta>, String
         favorite: e.favorite,
         trash: e.trash,
         folder_id: e.folder_id.clone(),
+        notes: e.notes.clone(),
         created_at: e.created_at,
         updated_at: e.updated_at,
     }).collect())

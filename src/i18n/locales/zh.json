@@ -56,7 +56,16 @@
         "no_data": "暂无数据",
         "lock": "锁定",
         "copy_success": "复制成功",
-        "copy_failed": "复制失败"
+        "copy_failed": "复制失败",
+        "filter_advanced": "高级筛选",
+        "filter_title": "名称",
+        "filter_username": "用户名",
+        "filter_email": "邮箱",
+        "filter_notes": "备注",
+        "filter_created": "创建时间",
+        "filter_updated": "修改时间",
+        "filter_apply": "应用",
+        "filter_reset": "重置"
     },
     "form": {
         "title_add": "新建记录",

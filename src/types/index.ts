@@ -7,6 +7,7 @@ export interface EntryMeta {
     favorite: boolean
     trash: boolean
     folder_id: string | null
+    notes: string | null
     created_at: number
     updated_at: number
 }
