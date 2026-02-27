@@ -7,6 +7,7 @@ import { PasswordGenerator } from '../components/PasswordGenerator'
 import { VaultSidebar } from '../components/vault/VaultSidebar'
 import { VaultList } from '../components/vault/VaultList'
 import { VaultDetail } from '../components/vault/VaultDetail'
+import { VaultGraph } from '../components/vault/VaultGraph'
 import { EntryMeta, EntryDetail, VaultFolder } from '../types'
 import './VaultScreen.css'
 
@@ -292,27 +293,33 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       </Drawer>
 
       <div className="vs-main">
-        <VaultList
-          entries={visibleEntries}
-          search={search}
-          setSearch={setSearch}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-          onToggleSidebar={() => setShowMobileSidebar(true)}
-          showMenuButton={!isDesktop}
-        />
+        {activeTab === 'graph' ? (
+          <VaultGraph entries={entries} folders={folders} />
+        ) : (
+          <>
+            <VaultList
+              entries={visibleEntries}
+              search={search}
+              setSearch={setSearch}
+              selectedId={selectedId}
+              onSelect={handleSelect}
+              onToggleSidebar={() => setShowMobileSidebar(true)}
+              showMenuButton={!isDesktop}
+            />
 
-        <VaultDetail
-          entry={selectedEntry}
-          folderName={folders.find((f) => f.id === selectedEntry?.folder_id)?.name}
-          folderColor={folders.find((f) => f.id === selectedEntry?.folder_id)?.color}
-          isActive={!!selectedId}
-          onEdit={() => setView('edit')}
-          onDelete={handleDelete}
-          onFavoriteToggle={handleFavoriteToggle}
-          onRestore={handleRestore}
-          onBack={isMobile ? () => setSelectedId(null) : undefined}
-        />
+            <VaultDetail
+              entry={selectedEntry}
+              folderName={folders.find((f) => f.id === selectedEntry?.folder_id)?.name}
+              folderColor={folders.find((f) => f.id === selectedEntry?.folder_id)?.color}
+              isActive={!!selectedId}
+              onEdit={() => setView('edit')}
+              onDelete={handleDelete}
+              onFavoriteToggle={handleFavoriteToggle}
+              onRestore={handleRestore}
+              onBack={isMobile ? () => setSelectedId(null) : undefined}
+            />
+          </>
+        )}
       </div>
 
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}

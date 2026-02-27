@@ -17,7 +17,8 @@ import {
   GlobalOutlined,
   FolderOpenOutlined,
   EditOutlined,
-  BgColorsOutlined
+  BgColorsOutlined,
+  NodeIndexOutlined
 } from '@ant-design/icons'
 import { useTheme } from '../../contexts/ThemeContext'
 
@@ -137,6 +138,13 @@ export function VaultSidebar({
       icon: <DeleteFilled />,
       label: t('sidebar.trash'),
       count: counts.trash,
+      color: 'var(--text-secondary)'
+    },
+    {
+      id: 'graph',
+      icon: <NodeIndexOutlined />,
+      label: t('sidebar.graph', { defaultValue: '交互图' }),
+      count: 0,
       color: 'var(--text-secondary)'
     }
   ]

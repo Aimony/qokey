@@ -13,7 +13,13 @@
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
     "@tauri-apps/api": "^2",
+    "@types/d3": "^7.4.3",
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-timer": "^3.0.2",
     "antd": "^6.3.1",
+    "d3": "^7.9.0",
+    "d3-force": "^3.0.0",
+    "d3-timer": "^3.0.1",
     "i18next": "^25.8.13",
     "i18next-browser-languagedetector": "^8.2.1",
     "react": "^19.1.0",
