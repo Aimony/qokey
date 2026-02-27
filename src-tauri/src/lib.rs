@@ -33,6 +33,7 @@ pub fn run() {
             commands::empty_trash,
             commands::get_folders,
             commands::add_folder,
+            commands::update_folder,
             commands::delete_folder,
             commands::open_vault_folder,
         ])

@@ -13,7 +13,8 @@
         "language": "切换语言",
         "theme_light": "切换至亮色模式",
         "theme_dark": "切换至暗色模式",
-        "online": "在线"
+        "online": "在线",
+        "clear": "清除颜色"
     },
     "unlock": {
         "title": "解锁您的保险库",
@@ -47,7 +48,9 @@
         "password_generator": "密码生成器",
         "change_master_password": "修改主密码",
         "open_vault_folder": "打开数据文件夹",
-        "lock_vault": "锁定保险库"
+        "lock_vault": "锁定保险库",
+        "menu_edit_folder": "编辑文件夹",
+        "menu_color_folder": "设置颜色"
     },
     "vault": {
         "title": "我的保险库",

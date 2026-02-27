@@ -391,11 +391,36 @@ pub fn add_folder(name: String, state: State<'_, AppState>) -> Result<VaultFolde
         id: id.clone(),
         name,
         icon: None,
+        color: None,
     };
     vs.data.folders.push(folder.clone());
 
     vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
     Ok(folder)
+}
+
+/// Update folder
+#[tauri::command]
+pub fn update_folder(id: String, name: Option<String>, color: Option<String>, state: State<'_, AppState>) -> Result<(), String> {
+    let path = vault::default_vault_path()?;
+    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let vs = vault_lock.as_mut().ok_or("Vault is locked")?;
+
+    let folder = vs.data.folders.iter_mut().find(|f| f.id == id).ok_or("Folder not found")?;
+    
+    if let Some(n) = name {
+        folder.name = n;
+    }
+    if let Some(c) = color {
+        if c.is_empty() {
+            folder.color = None;
+        } else {
+            folder.color = Some(c);
+        }
+    }
+
+    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    Ok(())
 }
 
 /// Delete folder

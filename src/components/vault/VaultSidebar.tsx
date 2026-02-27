@@ -1,4 +1,5 @@
-import { Typography, Button, Dropdown, MenuProps } from 'antd'
+import { Typography, Button, Dropdown, MenuProps, Input } from 'antd'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     LockFilled,
@@ -14,7 +15,9 @@ import {
     BulbFilled,
     BulbOutlined,
     GlobalOutlined,
-    FolderOpenOutlined
+    FolderOpenOutlined,
+    EditOutlined,
+    BgColorsOutlined
 } from '@ant-design/icons'
 import { useTheme } from '../../contexts/ThemeContext'
 
@@ -28,9 +31,11 @@ interface VaultSidebarProps {
     activeTab: string
     setActiveTab: (tab: string) => void
     counts: { all: number, favorites: number, trash: number }
-    folders: { id: string, name: string, icon: string | null }[]
+    folders: { id: string, name: string, icon: string | null, color: string | null }[]
     onAddFolder: () => void
     onOpenVaultFolder: () => void
+    onRenameFolder: (id: string, name: string) => void
+    onColorFolder: (id: string, color: string | null) => void
 }
 
 export function VaultSidebar({
@@ -44,9 +49,26 @@ export function VaultSidebar({
     folders,
     onAddFolder,
     onOpenVaultFolder,
+    onRenameFolder,
+    onColorFolder,
 }: VaultSidebarProps) {
     const { theme, toggleTheme } = useTheme()
     const { t, i18n } = useTranslation()
+    const [editingFolderId, setEditingFolderId] = useState<string | null>(null)
+    const [editFolderName, setEditFolderName] = useState('')
+
+    const PRESET_COLORS = [
+        '#ef4444', // Red
+        '#f97316', // Orange
+        '#f59e0b', // Amber
+        '#84cc16', // Lime
+        '#22c55e', // Green
+        '#06b6d4', // Cyan
+        '#3b82f6', // Blue
+        '#6366f1', // Indigo
+        '#a855f7', // Purple
+        '#ec4899', // Pink
+    ]
 
     const handleLanguageMenuClick = () => {
         i18n.changeLanguage(i18n.language.startsWith('zh') ? 'en' : 'zh')
@@ -179,18 +201,105 @@ export function VaultSidebar({
                     <Button type="text" size="small" icon={<PlusOutlined />} onClick={onAddFolder} style={{ color: 'var(--text-muted)' }} />
                 </div>
                 <div className="vs-nav-items">
-                    {folders.map((item) => (
-                        <div
-                            key={item.id}
-                            className={`vs-nav-item ${activeTab === item.id ? 'active' : ''}`}
-                            onClick={() => setActiveTab(item.id)}
-                        >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <span style={{ color: activeTab === item.id ? 'var(--accent-primary)' : 'var(--text-secondary)' }}><FolderFilled /></span>
-                                <span className="vs-nav-label" style={{ color: activeTab === item.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{item.name}</span>
+                    {folders.map((item) => {
+                        const colorContent = (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px', padding: '8px' }}>
+                                {PRESET_COLORS.map(color => (
+                                    <div
+                                        key={color}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onColorFolder(item.id, color);
+                                        }}
+                                        style={{
+                                            width: '24px',
+                                            height: '24px',
+                                            borderRadius: '50%',
+                                            backgroundColor: color,
+                                            cursor: 'pointer',
+                                            border: item.color === color ? '2px solid var(--text-primary)' : '2px solid transparent',
+                                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                                        }}
+                                    />
+                                ))}
+                                <div
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onColorFolder(item.id, '');
+                                    }}
+                                    style={{ gridColumn: 'span 5', marginTop: '4px', textAlign: 'center', cursor: 'pointer', color: 'var(--text-secondary)' }}
+                                >
+                                    {t('common.clear')}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        );
+
+                        const folderContextMenu: MenuProps['items'] = [
+                            {
+                                key: 'edit',
+                                icon: <EditOutlined />,
+                                label: t('sidebar.menu_edit_folder'),
+                                onClick: (e) => {
+                                    e.domEvent.stopPropagation();
+                                    setEditingFolderId(item.id);
+                                    setEditFolderName(item.name);
+                                },
+                            },
+                            {
+                                key: 'color_picker',
+                                icon: <BgColorsOutlined />,
+                                label: t('sidebar.menu_color_folder'),
+                                children: [
+                                    {
+                                        key: 'palette',
+                                        style: { padding: '8px', height: 'auto', backgroundColor: 'transparent' },
+                                        label: colorContent
+                                    }
+                                ]
+                            }
+                        ];
+
+                        return (
+                            <Dropdown key={item.id} menu={{ items: folderContextMenu }} trigger={['contextMenu']}>
+                                <div
+                                    className={`vs-nav-item ${activeTab === item.id ? 'active' : ''}`}
+                                    onClick={() => setActiveTab(item.id)}
+                                    style={{ position: 'relative' }}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
+                                        <span style={{ color: item.color ? item.color : (activeTab === item.id ? 'var(--accent-primary)' : 'var(--text-secondary)') }}>
+                                            <FolderFilled />
+                                        </span>
+                                        {editingFolderId === item.id ? (
+                                            <Input
+                                                size="small"
+                                                value={editFolderName}
+                                                autoFocus
+                                                onClick={e => e.stopPropagation()}
+                                                onChange={e => setEditFolderName(e.target.value)}
+                                                onPressEnter={() => {
+                                                    if (editFolderName.trim()) {
+                                                        onRenameFolder(item.id, editFolderName.trim());
+                                                    }
+                                                    setEditingFolderId(null);
+                                                }}
+                                                onBlur={() => {
+                                                    if (editFolderName.trim() && editFolderName !== item.name) {
+                                                        onRenameFolder(item.id, editFolderName.trim());
+                                                    }
+                                                    setEditingFolderId(null);
+                                                }}
+                                            />
+                                        ) : (
+                                            <span className="vs-nav-label" style={{ color: activeTab === item.id ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                                                {item.name}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </Dropdown>
+                        )
+                    })}
                 </div>
             </div>
 

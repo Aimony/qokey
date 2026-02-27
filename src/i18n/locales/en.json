@@ -13,7 +13,8 @@
         "language": "Language",
         "theme_light": "Switch to Light Mode",
         "theme_dark": "Switch to Dark Mode",
-        "online": "Online"
+        "online": "Online",
+        "clear": "Clear"
     },
     "unlock": {
         "title": "Unlock Your Vault",
@@ -47,7 +48,9 @@
         "password_generator": "Password Generator",
         "change_master_password": "Change Master Password",
         "open_vault_folder": "Open Data Folder",
-        "lock_vault": "Lock Vault"
+        "lock_vault": "Lock Vault",
+        "menu_edit_folder": "Edit Folder",
+        "menu_color_folder": "Set Color"
     },
     "vault": {
         "title": "My Vault",

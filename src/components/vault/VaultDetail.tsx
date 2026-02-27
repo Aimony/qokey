@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Typography, Space, message } from 'antd'
+import { Button, Typography, Space, message, Tag } from 'antd'
 import {
     EditOutlined,
     DeleteOutlined,
@@ -12,7 +12,8 @@ import {
     StarOutlined,
     StarFilled,
     ReloadOutlined,
-    ArrowLeftOutlined
+    ArrowLeftOutlined,
+    FolderOutlined
 } from '@ant-design/icons'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -23,6 +24,8 @@ const { Title } = Typography
 
 interface VaultDetailProps {
     entry: EntryDetail | null
+    folderName?: string
+    folderColor?: string | null
     isActive?: boolean
     onEdit: () => void
     onDelete: (id: string) => void
@@ -35,7 +38,7 @@ const getInitial = (title: string) => title.charAt(0).toUpperCase()
 
 
 
-export function VaultDetail({ entry, isActive, onEdit, onDelete, onFavoriteToggle, onRestore, onBack }: VaultDetailProps) {
+export function VaultDetail({ entry, folderName, folderColor, isActive, onEdit, onDelete, onFavoriteToggle, onRestore, onBack }: VaultDetailProps) {
     const { t } = useTranslation()
     const [showPassword, setShowPassword] = useState(false)
     const [copied, setCopied] = useState<string | null>(null)
@@ -121,6 +124,13 @@ export function VaultDetail({ entry, isActive, onEdit, onDelete, onFavoriteToggl
                         <Title level={2} style={{ color: 'var(--text-primary)', margin: '16px 0 8px', fontWeight: 600 }}>
                             {entry.title}
                         </Title>
+                        {folderName && (
+                            <Space style={{ marginBottom: '12px' }}>
+                                <Tag icon={<FolderOutlined />} bordered={false} style={{ background: folderColor ? `${folderColor}15` : 'var(--bg-secondary)', color: folderColor || 'var(--text-secondary)', borderRadius: '4px' }}>
+                                    {folderName}
+                                </Tag>
+                            </Space>
+                        )}
                         {entry.url && (
                             <a href={entry.url} target="_blank" rel="noopener noreferrer" className="vd-link">
                                 {entry.url}

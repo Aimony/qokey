@@ -213,6 +213,24 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     }
   }
 
+  const handleRenameFolder = async (id: string, name: string) => {
+    try {
+      await invoke('update_folder', { id, name })
+      await loadData()
+    } catch (e) {
+      message.error(t('folder.msg_failed'))
+    }
+  }
+
+  const handleColorFolder = async (id: string, color: string | null) => {
+    try {
+      await invoke('update_folder', { id, color })
+      await loadData()
+    } catch (e) {
+      message.error(t('folder.msg_failed'))
+    }
+  }
+
   const sidebarProps = {
     onAdd: () => {
       setView('add')
@@ -250,6 +268,8 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       }
       if (isMobile || isTablet) setShowMobileSidebar(false)
     },
+    onRenameFolder: handleRenameFolder,
+    onColorFolder: handleColorFolder,
   }
 
   return (
@@ -284,6 +304,8 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
         <VaultDetail
           entry={selectedEntry}
+          folderName={folders.find(f => f.id === selectedEntry?.folder_id)?.name}
+          folderColor={folders.find(f => f.id === selectedEntry?.folder_id)?.color}
           isActive={!!selectedId}
           onEdit={() => setView('edit')}
           onDelete={handleDelete}

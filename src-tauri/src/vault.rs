@@ -54,6 +54,8 @@ pub struct VaultFolder {
     pub id: String,
     pub name: String,
     pub icon: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
 }
 
 /// The decrypted vault data held in memory
@@ -66,9 +68,9 @@ pub struct VaultData {
 
 fn default_folders() -> Vec<VaultFolder> {
     vec![
-        VaultFolder { id: "work".to_string(), name: "Work".to_string(), icon: None },
-        VaultFolder { id: "personal".to_string(), name: "Personal".to_string(), icon: None },
-        VaultFolder { id: "finance".to_string(), name: "Finance".to_string(), icon: None },
+        VaultFolder { id: "work".to_string(), name: "Work".to_string(), icon: None, color: None },
+        VaultFolder { id: "personal".to_string(), name: "Personal".to_string(), icon: None, color: None },
+        VaultFolder { id: "finance".to_string(), name: "Finance".to_string(), icon: None, color: None },
     ]
 }
 
@@ -83,9 +85,9 @@ impl VaultData {
         Self {
             entries: Vec::new(),
             folders: vec![
-                VaultFolder { id: "work".to_string(), name: "Work".to_string(), icon: None },
-                VaultFolder { id: "personal".to_string(), name: "Personal".to_string(), icon: None },
-                VaultFolder { id: "finance".to_string(), name: "Finance".to_string(), icon: None },
+                VaultFolder { id: "work".to_string(), name: "Work".to_string(), icon: None, color: None },
+                VaultFolder { id: "personal".to_string(), name: "Personal".to_string(), icon: None, color: None },
+                VaultFolder { id: "finance".to_string(), name: "Finance".to_string(), icon: None, color: None },
             ],
         }
     }
