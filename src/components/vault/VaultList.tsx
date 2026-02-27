@@ -72,51 +72,53 @@ export function VaultList({
     })
   }
 
-  const filtered = entries.filter((e) => {
-    const sl = search.toLowerCase()
-    const matchGlobal =
-      !search ||
-      e.title.toLowerCase().includes(sl) ||
-      e.username.toLowerCase().includes(sl) ||
-      e.email.toLowerCase().includes(sl) ||
-      (e.notes && e.notes.toLowerCase().includes(sl)) ||
-      (e.url && e.url.toLowerCase().includes(sl))
+  const filtered = entries
+    .filter((e) => {
+      const sl = search.toLowerCase()
+      const matchGlobal =
+        !search ||
+        e.title.toLowerCase().includes(sl) ||
+        e.username.toLowerCase().includes(sl) ||
+        e.email.toLowerCase().includes(sl) ||
+        (e.notes && e.notes.toLowerCase().includes(sl)) ||
+        (e.url && e.url.toLowerCase().includes(sl))
 
-    if (!matchGlobal) return false
+      if (!matchGlobal) return false
 
-    if (
-      advancedFilters.title &&
-      !e.title.toLowerCase().includes(advancedFilters.title.toLowerCase())
-    )
-      return false
-    if (
-      advancedFilters.username &&
-      !e.username.toLowerCase().includes(advancedFilters.username.toLowerCase())
-    )
-      return false
-    if (
-      advancedFilters.email &&
-      !e.email.toLowerCase().includes(advancedFilters.email.toLowerCase())
-    )
-      return false
-    if (
-      advancedFilters.notes &&
-      !(e.notes || '').toLowerCase().includes(advancedFilters.notes.toLowerCase())
-    )
-      return false
+      if (
+        advancedFilters.title &&
+        !e.title.toLowerCase().includes(advancedFilters.title.toLowerCase())
+      )
+        return false
+      if (
+        advancedFilters.username &&
+        !e.username.toLowerCase().includes(advancedFilters.username.toLowerCase())
+      )
+        return false
+      if (
+        advancedFilters.email &&
+        !e.email.toLowerCase().includes(advancedFilters.email.toLowerCase())
+      )
+        return false
+      if (
+        advancedFilters.notes &&
+        !(e.notes || '').toLowerCase().includes(advancedFilters.notes.toLowerCase())
+      )
+        return false
 
-    if (advancedFilters.createdRange) {
-      const [start, end] = advancedFilters.createdRange
-      if (e.created_at < start || e.created_at > end) return false
-    }
+      if (advancedFilters.createdRange) {
+        const [start, end] = advancedFilters.createdRange
+        if (e.created_at < start || e.created_at > end) return false
+      }
 
-    if (advancedFilters.updatedRange) {
-      const [start, end] = advancedFilters.updatedRange
-      if (e.updated_at < start || e.updated_at > end) return false
-    }
+      if (advancedFilters.updatedRange) {
+        const [start, end] = advancedFilters.updatedRange
+        if (e.updated_at < start || e.updated_at > end) return false
+      }
 
-    return true
-  })
+      return true
+    })
+    .sort((a, b) => b.updated_at - a.updated_at)
 
   const filterContent = (
     <div style={{ width: 300, padding: 8 }}>
