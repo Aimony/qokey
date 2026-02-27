@@ -11,8 +11,10 @@
     "error": "Error",
     "settings": "Settings",
     "language": "Language",
-    "theme_light": "Switch to Light Mode",
-    "theme_dark": "Switch to Dark Mode",
+    "theme": "Theme",
+    "theme_light": "Light Mode",
+    "theme_dark": "Dark Mode",
+    "theme_system": "System Default",
     "online": "Online",
     "clear": "Clear"
   },

@@ -11,8 +11,10 @@
     "error": "错误",
     "settings": "设置",
     "language": "切换语言",
-    "theme_light": "切换至亮色模式",
-    "theme_dark": "切换至暗色模式",
+    "theme": "主题",
+    "theme_light": "亮色模式",
+    "theme_dark": "暗色模式",
+    "theme_system": "跟随系统",
     "online": "在线",
     "clear": "清除颜色"
   },

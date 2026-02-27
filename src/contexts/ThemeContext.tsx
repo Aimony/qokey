@@ -1,38 +1,57 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark' | 'system'
 
 interface ThemeContextType {
   theme: Theme
+  resolvedTheme: 'light' | 'dark'
+  setTheme: (theme: Theme) => void
   toggleTheme: () => void
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    // Check local storage
-    const savedTheme = localStorage.getItem('app-theme') as Theme | null
-    if (savedTheme) {
-      return savedTheme
-    }
-    // Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      return 'light'
-    }
-    return 'dark' // Default to dark
+  const [theme, setThemeState] = useState<Theme>(() => {
+    return (localStorage.getItem('app-theme') as Theme) || 'system'
   })
 
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark')
+
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem('app-theme', theme)
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+
+    const applyTheme = () => {
+      const activeTheme = theme === 'system' ? (mediaQuery.matches ? 'dark' : 'light') : theme
+      document.documentElement.setAttribute('data-theme', activeTheme)
+      setResolvedTheme(activeTheme)
+    }
+
+    applyTheme()
+
+    if (theme === 'system') {
+      const listener = () => applyTheme()
+      mediaQuery.addEventListener('change', listener)
+      return () => mediaQuery.removeEventListener('change', listener)
+    }
   }, [theme])
 
-  const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'))
+  const setTheme = (newTheme: Theme) => {
+    setThemeState(newTheme)
   }
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
+  const toggleTheme = () => {
+    const order: Theme[] = ['light', 'dark', 'system']
+    setThemeState((prev) => order[(order.indexOf(prev) + 1) % order.length])
+  }
+
+  return (
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  )
 }
 
 export const useTheme = (): ThemeContextType => {

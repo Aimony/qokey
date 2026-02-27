@@ -25,6 +25,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
   user-select: none;
+  transition:
+    background-color var(--transition-default),
+    color var(--transition-default);
 }
 
 /* ── Scrollbar ── */

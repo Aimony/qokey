@@ -18,7 +18,8 @@ import {
   FolderOpenOutlined,
   EditOutlined,
   BgColorsOutlined,
-  NodeIndexOutlined
+  NodeIndexOutlined,
+  DesktopOutlined
 } from '@ant-design/icons'
 import { useTheme } from '../../contexts/ThemeContext'
 
@@ -53,7 +54,7 @@ export function VaultSidebar({
   onRenameFolder,
   onColorFolder
 }: VaultSidebarProps) {
-  const { theme, toggleTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   const { t, i18n } = useTranslation()
   const [editingFolderId, setEditingFolderId] = useState<string | null>(null)
   const [editFolderName, setEditFolderName] = useState('')
@@ -78,9 +79,35 @@ export function VaultSidebar({
   const settingsMenu: MenuProps['items'] = [
     {
       key: 'theme',
-      icon: theme === 'light' ? <BulbFilled /> : <BulbOutlined />,
-      label: theme === 'light' ? t('common.theme_dark') : t('common.theme_light'),
-      onClick: toggleTheme
+      icon:
+        theme === 'light' ? (
+          <BulbFilled />
+        ) : theme === 'dark' ? (
+          <BulbOutlined />
+        ) : (
+          <DesktopOutlined />
+        ),
+      label: t('common.theme'),
+      children: [
+        {
+          key: 'light',
+          label: t('common.theme_light'),
+          icon: <BulbFilled />,
+          onClick: () => setTheme('light')
+        },
+        {
+          key: 'dark',
+          label: t('common.theme_dark'),
+          icon: <BulbOutlined />,
+          onClick: () => setTheme('dark')
+        },
+        {
+          key: 'system',
+          label: t('common.theme_system'),
+          icon: <DesktopOutlined />,
+          onClick: () => setTheme('system')
+        }
+      ]
     },
     {
       key: 'language',

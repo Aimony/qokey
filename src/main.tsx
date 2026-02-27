@@ -10,7 +10,7 @@ import './i18n'
 import { useTranslation } from 'react-i18next'
 
 const ThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { theme: currentTheme } = useTheme()
+  const { resolvedTheme: currentTheme } = useTheme()
   const { i18n } = useTranslation()
 
   return (

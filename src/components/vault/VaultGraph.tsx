@@ -323,10 +323,12 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
           justifyContent: 'flex-end',
           alignItems: 'center',
           background: 'var(--bg-secondary)',
-          borderBottom: '1px solid var(--border-color)'
+          borderBottom: '1px solid var(--border-color)',
+          transition:
+            'background-color var(--transition-default), border-color var(--transition-default), color var(--transition-default)'
         }}
       >
-        <Text style={{ marginRight: '8px' }}>
+        <Text style={{ marginRight: '8px', transition: 'color var(--transition-default)' }}>
           {t('graph.group_by', { defaultValue: '分组维度:' })}{' '}
         </Text>
         <Select
@@ -348,7 +350,8 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
           flex: 1,
           position: 'relative',
           overflow: 'hidden',
-          background: 'var(--bg-primary)'
+          background: 'var(--bg-primary)',
+          transition: 'background-color var(--transition-default), color var(--transition-default)'
         }}
       >
         <svg ref={svgRef} style={{ width: '100%', height: '100%' }} />
@@ -365,7 +368,9 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
               boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
               border: '1px solid var(--border-color)',
               pointerEvents: 'none',
-              zIndex: 10
+              zIndex: 10,
+              transition:
+                'background-color var(--transition-default), border-color var(--transition-default), color var(--transition-default)'
             }}
           >
             <Typography.Title level={5} style={{ margin: '0 0 8px 0' }}>

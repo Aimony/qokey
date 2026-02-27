@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { useTranslation } from 'react-i18next'
-import { SafetyOutlined, LockFilled, BulbFilled, BulbOutlined } from '@ant-design/icons'
+import {
+  SafetyOutlined,
+  LockFilled,
+  BulbFilled,
+  BulbOutlined,
+  DesktopOutlined
+} from '@ant-design/icons'
 import { Button } from 'antd'
 import { VirtualKeyboard } from '../components/VirtualKeyboard'
 import { useTheme } from '../contexts/ThemeContext'
@@ -113,7 +119,15 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           <Button
             type="text"
             className="us-action-btn"
-            icon={theme === 'light' ? <BulbFilled /> : <BulbOutlined />}
+            icon={
+              theme === 'light' ? (
+                <BulbFilled />
+              ) : theme === 'dark' ? (
+                <BulbOutlined />
+              ) : (
+                <DesktopOutlined />
+              )
+            }
             onClick={toggleTheme}
             title="Toggle Theme"
           />
