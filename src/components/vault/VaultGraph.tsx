@@ -1,10 +1,24 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
-import { Select, Typography } from 'antd'
+import { Select, Typography, Modal, Button, Space, message, Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { EntryMeta, VaultFolder } from '../../types'
+import { EntryMeta, VaultFolder, EntryDetail } from '../../types'
 import * as d3 from 'd3'
+import { invoke } from '@tauri-apps/api/core'
+import {
+  CopyOutlined,
+  CheckOutlined,
+  EyeOutlined,
+  EyeInvisibleOutlined,
+  UserOutlined,
+  KeyOutlined,
+  FolderOutlined
+} from '@ant-design/icons'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
-const { Text } = Typography
+const { Text, Title } = Typography
+
+const getInitial = (title: string) => title.charAt(0).toUpperCase()
 
 interface VaultGraphProps {
   entries: EntryMeta[]
@@ -32,9 +46,31 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
   const [groupBy, setGroupBy] = useState<GroupByOption>('folder')
   const [hoverDetail, setHoverDetail] = useState<any>(null)
 
+  const [nodeDetail, setNodeDetail] = useState<EntryDetail | null>(null)
+  const [isModalVisible, setIsModalVisible] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [copied, setCopied] = useState<string | null>(null)
+
   const svgRef = useRef<SVGSVGElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const simulationRef = useRef<d3.Simulation<GraphNode, GraphLink> | null>(null)
+
+  const handleCopy = async (text: string, field: string) => {
+    await navigator.clipboard.writeText(text)
+    setCopied(field)
+    message.success(t('detail.copied').replace('{{field}}', field))
+    setTimeout(() => setCopied(null), 2000)
+    setTimeout(async () => {
+      try {
+        await navigator.clipboard.writeText('')
+      } catch {}
+    }, 30000)
+  }
+
+  const formatDate = (ts: number) => {
+    const d = new Date(ts * 1000)
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  }
 
   // 1. 根据数据重建节点与连线数据
   const { nodes, links } = useMemo(() => {
@@ -202,6 +238,19 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
         d3.select(event.currentTarget).attr('stroke', '#fff').attr('stroke-width', 1.5)
         setHoverDetail(null)
       })
+      .on('dblclick', async (event, d) => {
+        if (!d.isGroup && d.entryData) {
+          try {
+            const detail = await invoke<EntryDetail>('get_entry', { id: d.entryData.id })
+            setNodeDetail(detail)
+            setShowPassword(false)
+            setIsModalVisible(true)
+          } catch (e) {
+            console.error(e)
+            message.error(t('common.error_load', { defaultValue: 'Failed to load details' }))
+          }
+        }
+      })
 
     // 设置物理引擎 Simulation
     const simulation = d3
@@ -344,6 +393,218 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
           </div>
         )}
       </div>
+
+      <Modal
+        title={null}
+        footer={null}
+        open={isModalVisible}
+        onCancel={() => setIsModalVisible(false)}
+        width={600}
+        centered
+        zIndex={1050}
+        styles={{
+          mask: { backdropFilter: 'blur(4px)' },
+          body: { padding: '24px' }
+        }}
+      >
+        {nodeDetail && (
+          <div className="vd-content" style={{ marginTop: 0 }}>
+            {/* Header area (Icon & Title) */}
+            <div className="vd-header">
+              <div
+                className="vd-huge-icon"
+                style={{ background: 'var(--text-primary)', color: 'var(--bg-primary)' }}
+              >
+                <span>{getInitial(nodeDetail.title)}</span>
+              </div>
+              <Title
+                level={2}
+                style={{ color: 'var(--text-primary)', margin: '16px 0 8px', fontWeight: 600 }}
+              >
+                {nodeDetail.title}
+              </Title>
+              {folders.find((f) => f.id === nodeDetail.folder_id) && (
+                <Space style={{ marginBottom: '12px' }}>
+                  <Tag
+                    icon={<FolderOutlined />}
+                    bordered={false}
+                    style={{
+                      background: folders.find((f) => f.id === nodeDetail.folder_id)?.color
+                        ? `${folders.find((f) => f.id === nodeDetail.folder_id)?.color}15`
+                        : 'var(--bg-secondary)',
+                      color:
+                        folders.find((f) => f.id === nodeDetail.folder_id)?.color ||
+                        'var(--text-secondary)',
+                      borderRadius: '4px'
+                    }}
+                  >
+                    {folders.find((f) => f.id === nodeDetail.folder_id)?.name}
+                  </Tag>
+                </Space>
+              )}
+              {nodeDetail.url && (
+                <a
+                  href={nodeDetail.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="vd-link"
+                >
+                  {nodeDetail.url}
+                </a>
+              )}
+            </div>
+
+            <div style={{ marginTop: '48px' }}>
+              <div className="vd-field-group">
+                <div className="vd-label">{t('detail.lbl_user')}</div>
+                <div className="vd-input-box">
+                  <UserOutlined style={{ color: 'var(--text-muted)', marginRight: '12px' }} />
+                  <span className="vd-input-text">
+                    {nodeDetail.username || t('detail.fallback_empty')}
+                  </span>
+                  {nodeDetail.username && (
+                    <Button
+                      type="text"
+                      icon={
+                        copied === 'username' ? (
+                          <CheckOutlined style={{ color: 'var(--accent-green)' }} />
+                        ) : (
+                          <CopyOutlined />
+                        )
+                      }
+                      onClick={() => handleCopy(nodeDetail.username, 'username')}
+                      className="vd-copy-btn"
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* EMAIL */}
+              <div className="vd-field-group">
+                <div className="vd-label">{t('detail.lbl_email', 'Email')}</div>
+                <div className="vd-input-box">
+                  <UserOutlined style={{ color: 'var(--text-muted)', marginRight: '12px' }} />
+                  <span className="vd-input-text">
+                    {nodeDetail.email || t('detail.fallback_empty')}
+                  </span>
+                  {nodeDetail.email && (
+                    <Button
+                      type="text"
+                      icon={
+                        copied === 'email' ? (
+                          <CheckOutlined style={{ color: 'var(--accent-green)' }} />
+                        ) : (
+                          <CopyOutlined />
+                        )
+                      }
+                      onClick={() => handleCopy(nodeDetail.email, 'email')}
+                      className="vd-copy-btn"
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* PASSWORD */}
+              <div className="vd-field-group">
+                <div className="vd-label">{t('detail.lbl_pwd')}</div>
+                <div className="vd-input-box">
+                  <KeyOutlined style={{ color: 'var(--accent-primary)', marginRight: '12px' }} />
+                  <span
+                    className="vd-input-text"
+                    style={{
+                      fontFamily: showPassword ? 'inherit' : 'monospace',
+                      letterSpacing: showPassword ? 'normal' : '2px'
+                    }}
+                  >
+                    {showPassword ? nodeDetail.password : '•'.repeat(16)}
+                  </span>
+                  <Space>
+                    <Button
+                      type="text"
+                      icon={showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="vd-copy-btn"
+                    />
+                    <Button
+                      type="text"
+                      icon={
+                        copied === 'password' ? (
+                          <CheckOutlined style={{ color: 'var(--accent-green)' }} />
+                        ) : (
+                          <CopyOutlined />
+                        )
+                      }
+                      onClick={() => handleCopy(nodeDetail.password, 'password')}
+                      className="vd-copy-btn"
+                    />
+                  </Space>
+                </div>
+                {/* Fake password strength indicator */}
+                <div
+                  style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}
+                >
+                  <div style={{ display: 'flex', gap: '4px', flex: 1, maxWidth: '120px' }}>
+                    <div
+                      style={{
+                        height: '4px',
+                        flex: 1,
+                        background: 'var(--accent-green)',
+                        borderRadius: '2px'
+                      }}
+                    />
+                    <div
+                      style={{
+                        height: '4px',
+                        flex: 1,
+                        background: 'var(--accent-green)',
+                        borderRadius: '2px'
+                      }}
+                    />
+                    <div
+                      style={{
+                        height: '4px',
+                        flex: 1,
+                        background: 'var(--accent-green)',
+                        borderRadius: '2px'
+                      }}
+                    />
+                    <div
+                      style={{
+                        height: '4px',
+                        flex: 1,
+                        background: 'var(--border-default)',
+                        borderRadius: '2px'
+                      }}
+                    />
+                  </div>
+                  <span style={{ color: 'var(--accent-green)', fontSize: '12px', fontWeight: 500 }}>
+                    {t('detail.strong_indicator')}
+                  </span>
+                </div>
+              </div>
+
+              {nodeDetail.notes && (
+                <div className="vd-field-group">
+                  <div className="vd-label">{t('detail.lbl_notes')}</div>
+                  <div className="vd-notes-box">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{nodeDetail.notes}</ReactMarkdown>
+                  </div>
+                </div>
+              )}
+
+              {/* TIMESTAMPS */}
+              <div className="vd-timestamps">
+                <span>
+                  {t('detail.lbl_created')}: {formatDate(nodeDetail.created_at)}
+                </span>
+                <span>
+                  {t('detail.lbl_modified')}: {formatDate(nodeDetail.updated_at)}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }
