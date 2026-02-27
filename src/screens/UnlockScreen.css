@@ -12,7 +12,8 @@
     Roboto,
     sans-serif;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* ── Header ── */
@@ -75,8 +76,8 @@
   display: flex;
   flex-direction: column;
   padding: 24px;
-  padding-top: 8vh;
-  /* Position slightly upward from true center */
+  /* Use auto margin to safely push content to vertical center but fall back to scrolling if too short */
+  justify-content: center;
   align-items: center;
 }
 
@@ -86,6 +87,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin-top: auto;
+  margin-bottom: auto;
+  /* Vertically centers the unlock box without clipping top in flex layout */
   animation: fadeIn 0.4s ease-out;
 }
 
@@ -387,7 +391,7 @@
 
 @media (max-height: 640px) {
   .us-main {
-    padding-top: 4vh;
+    padding: 16px;
   }
 
   .us-lock-circle {
@@ -411,5 +415,13 @@
   .us-status-card {
     margin-bottom: 16px;
     padding: 10px 16px;
+  }
+
+  .us-attempts {
+    margin-bottom: 8px;
+  }
+
+  .us-input-group {
+    margin-bottom: 8px;
   }
 }

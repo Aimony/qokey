@@ -9,6 +9,11 @@ import './styles/global.css' // ensure global styles load
 import './i18n'
 import { useTranslation } from 'react-i18next'
 
+// Disable default context menu
+document.addEventListener('contextmenu', (e) => {
+  e.preventDefault()
+})
+
 const ThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { resolvedTheme: currentTheme } = useTheme()
   const { i18n } = useTranslation()
