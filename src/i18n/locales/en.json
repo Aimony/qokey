@@ -90,6 +90,8 @@
     "item_notes_ph": "Optional notes...",
     "item_folder": "Folder",
     "item_folder_ph": "Select folder...",
+    "item_created_at": "Created Time",
+    "item_created_at_ph": "Leave empty for current time",
     "btn_cancel": "Cancel",
     "btn_save": "Save Entry",
     "btn_update": "Update"

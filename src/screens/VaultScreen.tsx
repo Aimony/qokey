@@ -414,7 +414,8 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
                   password: selectedEntry.password,
                   url: selectedEntry.url || undefined,
                   notes: selectedEntry.notes || undefined,
-                  folder_id: selectedEntry.folder_id || undefined
+                  folder_id: selectedEntry.folder_id || undefined,
+                  created_at: selectedEntry.created_at
                 }
               : {
                   folder_id:

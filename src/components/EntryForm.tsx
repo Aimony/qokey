@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Form, Input, Button, Space, Modal, Select, Grid } from 'antd'
+import { Form, Input, Button, Space, Modal, Select, Grid, DatePicker } from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined, BlockOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from './PasswordGenerator'
+import dayjs, { Dayjs } from 'dayjs'
 
 const { TextArea } = Input
 
@@ -15,6 +16,7 @@ interface EntryFormProps {
     url?: string
     notes?: string
     folder_id?: string
+    created_at?: number
   }) => Promise<void> | void
   onCancel: () => void
   initial?: {
@@ -25,6 +27,7 @@ interface EntryFormProps {
     url?: string
     notes?: string
     folder_id?: string
+    created_at?: number
   }
   folders?: { label: string; value: string }[]
   mode: 'add' | 'edit'
@@ -52,6 +55,12 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
   const handleSubmit = async (values: any) => {
     setSubmitting(true)
     try {
+      // Process created_at: convert Dayjs to Unix timestamp (seconds)
+      let createdAt: number | undefined
+      if (values.created_at) {
+        createdAt = (values.created_at as Dayjs).unix()
+      }
+
       await onSubmit({
         title: values.title.trim(),
         username: (values.username || '').trim(),
@@ -59,7 +68,8 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         password: values.password,
         url: (values.url || '').trim() || undefined,
         notes: (values.notes || '').trim() || undefined,
-        folder_id: values.folder_id || undefined
+        folder_id: values.folder_id || undefined,
+        created_at: createdAt
       })
       setOpen(false)
     } catch (e) {
@@ -91,9 +101,16 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
       <Form
         form={form}
         layout="vertical"
-        initialValues={
-          initial || { title: '', username: '', email: '', password: '', url: '', notes: '' }
-        }
+        initialValues={{
+          title: initial?.title || '',
+          username: initial?.username || '',
+          email: initial?.email || '',
+          password: initial?.password || '',
+          url: initial?.url || '',
+          notes: initial?.notes || '',
+          folder_id: initial?.folder_id,
+          created_at: initial?.created_at ? dayjs.unix(initial.created_at) : undefined
+        }}
         onFinish={handleSubmit}
         className="ef-form-antd"
       >
@@ -181,6 +198,16 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
             />
           </Form.Item>
         )}
+
+        <Form.Item label={t('form.item_created_at')} name="created_at">
+          <DatePicker
+            showTime
+            placeholder={t('form.item_created_at_ph')}
+            size="large"
+            style={{ width: '100%' }}
+            format="YYYY-MM-DD HH:mm:ss"
+          />
+        </Form.Item>
 
         <Form.Item style={{ marginBottom: 0, marginTop: 24, textAlign: 'right' }}>
           <Space>

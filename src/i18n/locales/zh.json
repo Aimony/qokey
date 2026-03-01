@@ -90,6 +90,8 @@
     "item_notes_ph": "在此留下选填备注...",
     "item_folder": "文件夹",
     "item_folder_ph": "选择文件夹...",
+    "item_created_at": "创建时间",
+    "item_created_at_ph": "留空则使用当前时间",
     "btn_cancel": "取消",
     "btn_save": "保存记录",
     "btn_update": "更新"

@@ -20,6 +20,7 @@
     "d3": "^7.9.0",
     "d3-force": "^3.0.0",
     "d3-timer": "^3.0.1",
+    "dayjs": "^1.11.19",
     "i18next": "^25.8.13",
     "i18next-browser-languagedetector": "^8.2.1",
     "react": "^19.1.0",

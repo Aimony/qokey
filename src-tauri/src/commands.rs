@@ -69,6 +69,7 @@ pub struct EntryInput {
     pub notes: Option<String>,
     pub favorite: Option<bool>,
     pub folder_id: Option<String>,
+    pub created_at: Option<i64>,
 }
 
 // ─── Tauri Commands ───────────────────────────────────────────────
@@ -184,6 +185,9 @@ pub fn add_entry(input: EntryInput, state: State<'_, AppState>) -> Result<String
         .map_err(|e| format!("Time error: {}", e))?
         .as_secs() as i64;
 
+    // Use provided created_at or default to current time
+    let created_at = input.created_at.unwrap_or(now);
+
     let id = uuid::Uuid::new_v4().to_string();
     let entry = VaultEntry {
         id: id.clone(),
@@ -196,7 +200,7 @@ pub fn add_entry(input: EntryInput, state: State<'_, AppState>) -> Result<String
         favorite: input.favorite.unwrap_or(false),
         trash: false,
         folder_id: input.folder_id,
-        created_at: now,
+        created_at,
         updated_at: now,
     };
 
@@ -231,6 +235,9 @@ pub fn update_entry(id: String, input: EntryInput, state: State<'_, AppState>) -
         entry.favorite = fav;
     }
     entry.folder_id = input.folder_id;
+    if let Some(created_at) = input.created_at {
+        entry.created_at = created_at;
+    }
     entry.updated_at = now;
 
     vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
