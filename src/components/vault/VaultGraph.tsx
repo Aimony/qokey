@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
-import { Select, Typography, Modal, message } from 'antd'
+import { Select, Typography, Modal, message, Button } from 'antd'
+import { MenuOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { EntryMeta, VaultFolder, EntryDetail } from '../../types'
 import * as d3 from 'd3'
@@ -11,6 +12,8 @@ const { Text } = Typography
 interface VaultGraphProps {
   entries: EntryMeta[]
   folders: VaultFolder[]
+  onToggleSidebar?: () => void
+  showMenuButton?: boolean
 }
 
 type GroupByOption = 'folder' | 'title' | 'username' | 'email' | 'date'
@@ -29,7 +32,7 @@ interface GraphLink extends d3.SimulationLinkDatum<GraphNode> {
   target: string | GraphNode
 }
 
-export function VaultGraph({ entries, folders }: VaultGraphProps) {
+export function VaultGraph({ entries, folders, onToggleSidebar, showMenuButton }: VaultGraphProps) {
   const { t } = useTranslation()
   const [groupBy, setGroupBy] = useState<GroupByOption>('folder')
   const [hoverDetail, setHoverDetail] = useState<any>(null)
@@ -267,7 +270,7 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
         style={{
           padding: '16px',
           display: 'flex',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
           alignItems: 'center',
           background: 'var(--bg-secondary)',
           borderBottom: '1px solid var(--border-color)',
@@ -275,21 +278,33 @@ export function VaultGraph({ entries, folders }: VaultGraphProps) {
             'background-color var(--transition-default), border-color var(--transition-default), color var(--transition-default)'
         }}
       >
-        <Text style={{ marginRight: '8px', transition: 'color var(--transition-default)' }}>
-          {t('graph.group_by', { defaultValue: '分组维度:' })}{' '}
-        </Text>
-        <Select
-          value={groupBy}
-          onChange={(val) => setGroupBy(val as GroupByOption)}
-          style={{ width: 150 }}
-          options={[
-            { value: 'folder', label: t('graph.opt_folder', { defaultValue: '文件夹' }) },
-            { value: 'title', label: t('graph.opt_title', { defaultValue: '名称' }) },
-            { value: 'username', label: t('graph.opt_username', { defaultValue: '用户名' }) },
-            { value: 'email', label: t('graph.opt_email', { defaultValue: '邮箱' }) },
-            { value: 'date', label: t('graph.opt_date', { defaultValue: '创建日期' }) }
-          ]}
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {showMenuButton && (
+            <Button
+              type="text"
+              icon={<MenuOutlined />}
+              onClick={onToggleSidebar}
+              style={{ color: 'var(--text-secondary)', fontSize: '18px', padding: '0 8px' }}
+            />
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Text style={{ transition: 'color var(--transition-default)' }}>
+            {t('graph.group_by', { defaultValue: '分组维度:' })}{' '}
+          </Text>
+          <Select
+            value={groupBy}
+            onChange={(val) => setGroupBy(val as GroupByOption)}
+            style={{ width: 150 }}
+            options={[
+              { value: 'folder', label: t('graph.opt_folder', { defaultValue: '文件夹' }) },
+              { value: 'title', label: t('graph.opt_title', { defaultValue: '名称' }) },
+              { value: 'username', label: t('graph.opt_username', { defaultValue: '用户名' }) },
+              { value: 'email', label: t('graph.opt_email', { defaultValue: '邮箱' }) },
+              { value: 'date', label: t('graph.opt_date', { defaultValue: '创建日期' }) }
+            ]}
+          />
+        </div>
       </div>
 
       {/* Canvas */}

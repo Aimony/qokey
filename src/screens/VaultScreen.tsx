@@ -279,7 +279,12 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
       <div className="vs-main">
         {activeTab === 'graph' ? (
-          <VaultGraph entries={entries} folders={folders} />
+          <VaultGraph
+            entries={entries}
+            folders={folders}
+            onToggleSidebar={() => setShowMobileSidebar(true)}
+            showMenuButton={!isDesktop}
+          />
         ) : (
           <>
             <VaultList
