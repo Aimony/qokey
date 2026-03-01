@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { invoke } from '@tauri-apps/api/core'
-import { message, Modal, Space, Input, Typography, Grid, Drawer } from 'antd'
+import { message, Grid, Drawer } from 'antd'
 import { EntryForm } from '../components/EntryForm'
 import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from '../components/PasswordGenerator'
@@ -8,10 +8,12 @@ import { VaultSidebar } from '../components/vault/VaultSidebar'
 import { VaultList } from '../components/vault/VaultList'
 import { VaultDetail } from '../components/vault/VaultDetail'
 import { VaultGraph } from '../components/vault/VaultGraph'
-import { EntryMeta, EntryDetail, VaultFolder } from '../types'
+import { ChangePasswordModal } from '../components/vault/modals/ChangePasswordModal'
+import { AddFolderModal } from '../components/vault/modals/AddFolderModal'
+import { useVaultData } from '../hooks/useVaultData'
+import { EntryDetail } from '../types'
 import './VaultScreen.css'
 
-const { Text } = Typography
 const { useBreakpoint } = Grid
 
 interface VaultScreenProps {
@@ -21,40 +23,29 @@ interface VaultScreenProps {
 export function VaultScreen({ onLocked }: VaultScreenProps) {
   const screens = useBreakpoint()
   const { t } = useTranslation()
-  // 优化断点判断：只要不是 md 以上就认为是移动端布局，确保极小宽度下也有 UI
   const isMobile = !screens.md
   const isTablet = screens.md && !screens.xl
   const isDesktop = screens.xl
 
-  const [entries, setEntries] = useState<EntryMeta[]>([])
-  const [folders, setFolders] = useState<VaultFolder[]>([])
+  const { entries, folders, loadData } = useVaultData()
+
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedEntry, setSelectedEntry] = useState<EntryDetail | null>(null)
   const [view, setView] = useState<'list' | 'add' | 'edit'>('list')
   const [showGenerator, setShowGenerator] = useState(false)
+  const [activeTab, setActiveTab] = useState('all')
+  const [showMobileSidebar, setShowMobileSidebar] = useState(false)
+
+  // Change Password modal state
   const [showChangePassword, setShowChangePassword] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [changingPassword, setChangingPassword] = useState(false)
-  const [activeTab, setActiveTab] = useState('all')
+
+  // Add Folder modal state
   const [showAddFolder, setShowAddFolder] = useState(false)
   const [newFolderName, setNewFolderName] = useState('')
-  const [showMobileSidebar, setShowMobileSidebar] = useState(false)
-
-  const loadData = useCallback(async () => {
-    try {
-      const [entriesRes, foldersRes] = await Promise.all([
-        invoke<EntryMeta[]>('list_entries'),
-        invoke<VaultFolder[]>('get_folders')
-      ])
-      setEntries(entriesRes)
-      setFolders(foldersRes)
-    } catch (e) {
-      console.error('Failed to load data:', e)
-      message.error('Failed to load data')
-    }
-  }, [])
 
   useEffect(() => {
     loadData()
@@ -79,7 +70,6 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
   const handleDelete = async (id: string) => {
     try {
-      // Check if already in trash
       const entry = entries.find((e) => e.id === id)
       if (entry?.trash) {
         await invoke('delete_entry', { id })
@@ -167,7 +157,6 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       message.error(t('master_password.msg_mismatch'))
       return
     }
-
     setChangingPassword(true)
     try {
       const passwordBytes = new TextEncoder().encode(newPassword)
@@ -181,34 +170,6 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       message.error(typeof e === 'string' ? e : 'Failed to change master password')
     } finally {
       setChangingPassword(false)
-    }
-  }
-
-  // Filter entries based on activeTab
-  let visibleEntries = entries.filter((e) => !e.trash) // default for all
-  if (activeTab === 'trash') {
-    visibleEntries = entries.filter((e) => e.trash)
-  } else if (activeTab === 'favorites') {
-    visibleEntries = entries.filter((e) => e.favorite && !e.trash)
-  } else if (activeTab !== 'all') {
-    // it's a folder id
-    visibleEntries = entries.filter((e) => e.folder_id === activeTab && !e.trash)
-  }
-
-  const handleAddFolder = () => {
-    setShowAddFolder(true)
-  }
-
-  const submitAddFolder = async () => {
-    if (!newFolderName.trim()) return
-    try {
-      await invoke('add_folder', { name: newFolderName.trim() })
-      await loadData()
-      message.success(t('folder.msg_created'))
-      setShowAddFolder(false)
-      setNewFolderName('')
-    } catch (e) {
-      message.error(t('folder.msg_failed'))
     }
   }
 
@@ -230,34 +191,58 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
     }
   }
 
+  const handleAddFolder = async () => {
+    if (!newFolderName.trim()) return
+    try {
+      await invoke('add_folder', { name: newFolderName.trim() })
+      await loadData()
+      message.success(t('folder.msg_created'))
+      setShowAddFolder(false)
+      setNewFolderName('')
+    } catch (e) {
+      message.error(t('folder.msg_failed'))
+    }
+  }
+
+  const closeMobileSidebar = useCallback(() => {
+    if (isMobile || isTablet) setShowMobileSidebar(false)
+  }, [isMobile, isTablet])
+
+  // Entries filtered by activeTab
+  let visibleEntries = entries.filter((e) => !e.trash)
+  if (activeTab === 'trash') visibleEntries = entries.filter((e) => e.trash)
+  else if (activeTab === 'favorites') visibleEntries = entries.filter((e) => e.favorite && !e.trash)
+  else if (activeTab !== 'all')
+    visibleEntries = entries.filter((e) => e.folder_id === activeTab && !e.trash)
+
   const sidebarProps = {
     onAdd: () => {
       setView('add')
-      if (isMobile || isTablet) setShowMobileSidebar(false)
+      closeMobileSidebar()
     },
     onOpenGenerator: () => {
       setShowGenerator(true)
-      if (isMobile || isTablet) setShowMobileSidebar(false)
+      closeMobileSidebar()
     },
     onChangePassword: () => {
       setShowChangePassword(true)
-      if (isMobile || isTablet) setShowMobileSidebar(false)
+      closeMobileSidebar()
     },
     onLock: handleLock,
-    activeTab: activeTab,
+    activeTab,
     setActiveTab: (tab: string) => {
       setActiveTab(tab)
-      if (isMobile || isTablet) setShowMobileSidebar(false)
+      closeMobileSidebar()
     },
     counts: {
       all: entries.filter((e) => !e.trash).length,
       favorites: entries.filter((e) => e.favorite && !e.trash).length,
       trash: entries.filter((e) => e.trash).length
     },
-    folders: folders,
+    folders,
     onAddFolder: () => {
-      handleAddFolder()
-      if (isMobile || isTablet) setShowMobileSidebar(false)
+      setShowAddFolder(true)
+      closeMobileSidebar()
     },
     onOpenVaultFolder: async () => {
       try {
@@ -265,7 +250,7 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
       } catch (e) {
         message.error('Failed to open folder')
       }
-      if (isMobile || isTablet) setShowMobileSidebar(false)
+      closeMobileSidebar()
     },
     onRenameFolder: handleRenameFolder,
     onColorFolder: handleColorFolder
@@ -306,11 +291,9 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
               onToggleSidebar={() => setShowMobileSidebar(true)}
               showMenuButton={!isDesktop}
             />
-
             <VaultDetail
               entry={selectedEntry}
-              folderName={folders.find((f) => f.id === selectedEntry?.folder_id)?.name}
-              folderColor={folders.find((f) => f.id === selectedEntry?.folder_id)?.color}
+              folders={folders}
               isActive={!!selectedId}
               onEdit={() => setView('edit')}
               onDelete={handleDelete}
@@ -324,82 +307,31 @@ export function VaultScreen({ onLocked }: VaultScreenProps) {
 
       {showGenerator && <PasswordGenerator onClose={() => setShowGenerator(false)} />}
 
-      <Modal
-        title={
-          <span style={{ color: 'var(--text-primary)', fontSize: isMobile ? '1.1rem' : '1.25rem' }}>
-            {t('master_password.title')}
-          </span>
-        }
+      <ChangePasswordModal
         open={showChangePassword}
+        newPassword={newPassword}
+        confirmPassword={confirmPassword}
+        onNewPasswordChange={setNewPassword}
+        onConfirmPasswordChange={setConfirmPassword}
         onOk={handleChangePassword}
         onCancel={() => {
           setShowChangePassword(false)
           setNewPassword('')
           setConfirmPassword('')
         }}
-        okText={t('master_password.btn_change')}
-        cancelText={t('common.cancel')}
         confirmLoading={changingPassword}
-        width={isMobile ? '92%' : 440}
-        centered
-        zIndex={1050}
-        styles={{
-          mask: { backdropFilter: 'blur(4px)' },
-          body: { padding: isMobile ? '16px 20px' : '20px 24px' },
-          header: { borderBottom: 'none', padding: isMobile ? '16px 20px 0' : '20px 24px 0' }
-        }}
-        okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
-      >
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <Text style={{ color: 'var(--text-secondary)', display: 'block' }}>
-            {t('master_password.desc')}
-          </Text>
-          <Input.Password
-            placeholder={t('master_password.ph_new')}
-            size="large"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            visibilityToggle
-          />
-          <Input.Password
-            placeholder={t('master_password.ph_confirm')}
-            size="large"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            visibilityToggle
-          />
-        </Space>
-      </Modal>
+      />
 
-      <Modal
-        title={<span style={{ color: 'var(--text-primary)' }}>{t('folder.add_title')}</span>}
+      <AddFolderModal
         open={showAddFolder}
-        onOk={submitAddFolder}
+        folderName={newFolderName}
+        onFolderNameChange={setNewFolderName}
+        onOk={handleAddFolder}
         onCancel={() => {
           setShowAddFolder(false)
           setNewFolderName('')
         }}
-        okText={t('folder.btn_create')}
-        width={isMobile ? '92%' : 400}
-        centered
-        zIndex={1050}
-        styles={{
-          mask: { backdropFilter: 'blur(4px)' },
-          body: { padding: isMobile ? '16px 20px' : '20px 24px' },
-          header: { borderBottom: 'none', padding: isMobile ? '16px 20px 0' : '20px 24px 0' }
-        }}
-        okButtonProps={{ style: { background: 'var(--accent-primary)' } }}
-      >
-        <Space direction="vertical" style={{ width: '100%' }}>
-          <Input
-            placeholder={t('folder.ph_name')}
-            size="large"
-            value={newFolderName}
-            onChange={(e) => setNewFolderName(e.target.value)}
-            autoFocus
-          />
-        </Space>
-      </Modal>
+      />
 
       {(view === 'add' || (view === 'edit' && selectedEntry)) && (
         <EntryForm
