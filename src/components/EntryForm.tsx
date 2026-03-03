@@ -1,5 +1,17 @@
 import { useState } from 'react'
-import { Form, Input, Button, Space, Modal, Select, Grid, DatePicker } from 'antd'
+import {
+  Form,
+  Input,
+  Button,
+  Space,
+  Modal,
+  Select,
+  Grid,
+  DatePicker,
+  Row,
+  Col,
+  Divider
+} from 'antd'
 import { EyeOutlined, EyeInvisibleOutlined, BlockOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { PasswordGenerator } from './PasswordGenerator'
@@ -89,7 +101,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
       onCancel={handleCancel}
       afterClose={handleAfterClose}
       footer={null}
-      width={isMobile ? '92%' : 500}
+      width={isMobile ? '92%' : 580}
       centered
       destroyOnClose
       styles={{
@@ -124,26 +136,32 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
             size="large"
             autoComplete="off"
             spellCheck={false}
+            autoFocus
           />
         </Form.Item>
 
-        <Form.Item label={t('form.item_user')} name="username">
-          <Input
-            placeholder={t('form.item_user_ph')}
-            size="large"
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </Form.Item>
-
-        <Form.Item label={t('form.item_email', 'Email')} name="email">
-          <Input
-            placeholder={t('form.item_email_ph', 'Enter email')}
-            size="large"
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            <Form.Item label={t('form.item_user')} name="username">
+              <Input
+                placeholder={t('form.item_user_ph')}
+                size="large"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item label={t('form.item_email', 'Email')} name="email">
+              <Input
+                placeholder={t('form.item_email_ph', 'mail@example.com')}
+                size="large"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
 
         <Form.Item label={t('form.item_pwd')} required>
           <Space.Compact style={{ width: '100%' }}>
@@ -179,33 +197,47 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           />
         </Form.Item>
 
+        <Divider
+          plain
+          style={{ margin: '16px 0', borderColor: 'var(--border-color)', opacity: 0.6 }}
+        >
+          <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            {t('form.section_secondary', '附加信息')}
+          </span>
+        </Divider>
+
+        <Row gutter={16}>
+          <Col xs={24} sm={folders && folders.length > 0 ? 12 : 24}>
+            <Form.Item label={t('form.item_created_at')} name="created_at">
+              <DatePicker
+                showTime
+                placeholder={t('form.item_created_at_ph')}
+                size="large"
+                style={{ width: '100%' }}
+                format="YYYY-MM-DD HH:mm:ss"
+              />
+            </Form.Item>
+          </Col>
+          {folders && folders.length > 0 && (
+            <Col xs={24} sm={12}>
+              <Form.Item label={t('form.item_folder')} name="folder_id">
+                <Select
+                  allowClear
+                  placeholder={t('form.item_folder_ph')}
+                  options={folders}
+                  size="large"
+                />
+              </Form.Item>
+            </Col>
+          )}
+        </Row>
+
         <Form.Item label={t('form.item_notes')} name="notes">
           <TextArea
             placeholder={t('form.item_notes_ph')}
-            rows={4}
+            rows={3}
             autoComplete="off"
             spellCheck={false}
-          />
-        </Form.Item>
-
-        {folders && folders.length > 0 && (
-          <Form.Item label={t('form.item_folder')} name="folder_id">
-            <Select
-              allowClear
-              placeholder={t('form.item_folder_ph')}
-              options={folders}
-              size="large"
-            />
-          </Form.Item>
-        )}
-
-        <Form.Item label={t('form.item_created_at')} name="created_at">
-          <DatePicker
-            showTime
-            placeholder={t('form.item_created_at_ph')}
-            size="large"
-            style={{ width: '100%' }}
-            format="YYYY-MM-DD HH:mm:ss"
           />
         </Form.Item>
 

@@ -62,6 +62,7 @@ export function ChangePasswordModal({
           value={newPassword}
           onChange={(e) => onNewPasswordChange(e.target.value)}
           visibilityToggle
+          autoFocus
         />
         <Input.Password
           placeholder={t('master_password.ph_confirm')}

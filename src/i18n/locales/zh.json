@@ -94,7 +94,10 @@
     "item_created_at_ph": "留空则使用当前时间",
     "btn_cancel": "取消",
     "btn_save": "保存记录",
-    "btn_update": "更新"
+    "btn_update": "更新",
+    "section_secondary": "附加信息",
+    "item_email": "邮箱",
+    "item_email_ph": "mail@example.com"
   },
   "generator": {
     "title": "密码生成器",

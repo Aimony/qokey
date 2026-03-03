@@ -94,7 +94,10 @@
     "item_created_at_ph": "Leave empty for current time",
     "btn_cancel": "Cancel",
     "btn_save": "Save Entry",
-    "btn_update": "Update"
+    "btn_update": "Update",
+    "section_secondary": "Additional Info",
+    "item_email": "Email",
+    "item_email_ph": "mail@example.com"
   },
   "generator": {
     "title": "Password Generator",
