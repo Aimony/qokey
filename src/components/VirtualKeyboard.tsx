@@ -11,6 +11,7 @@ interface VirtualKeyboardProps {
   onCancel?: () => void
   submitLabel?: string
   loading?: boolean
+  disabled?: boolean
   extraBelowDisplay?: React.ReactNode
 }
 
@@ -88,6 +89,7 @@ export function VirtualKeyboard({
   onCancel,
   submitLabel = 'Unlock',
   loading = false,
+  disabled = false,
   extraBelowDisplay
 }: VirtualKeyboardProps) {
   const bufferRef = useRef<number[]>([])
@@ -116,12 +118,14 @@ export function VirtualKeyboard({
   }, [resetToStandard])
 
   const handleKeyPress = (char: string) => {
+    if (disabled) return
     const c = shiftActive ? char.toUpperCase() : char
     bufferRef.current.push(c.charCodeAt(0))
     setLength(bufferRef.current.length)
   }
 
   const handleBackspace = () => {
+    if (disabled) return
     if (bufferRef.current.length > 0) {
       bufferRef.current.pop()
       setLength(bufferRef.current.length)
@@ -129,13 +133,14 @@ export function VirtualKeyboard({
   }
 
   const handleClear = () => {
+    if (disabled) return
     for (let i = 0; i < bufferRef.current.length; i++) bufferRef.current[i] = 0
     bufferRef.current.length = 0
     setLength(0)
   }
 
   const handleSubmit = () => {
-    if (bufferRef.current.length === 0) return
+    if (disabled || bufferRef.current.length === 0) return
     const arr = new Uint8Array(bufferRef.current)
     for (let i = 0; i < bufferRef.current.length; i++) bufferRef.current[i] = 0
     bufferRef.current.length = 0

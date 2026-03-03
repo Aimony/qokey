@@ -1,9 +1,67 @@
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
+use serde_json;
 use tauri::State;
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::vault::{self, VaultData, VaultEntry};
+
+// ─── Unlock Rate Limiter ──────────────────────────────────────────
+
+/// 分级冻结时长：(最小失败次数, 冻结秒数)
+const FREEZE_TIERS: &[(u32, u64)] = &[
+    (10, 3600),  // 10+ 次失败 → 冻结 1 小时
+    (8,  300),   // 8-9 次失败 → 冻结 5 分钟
+    (5,  30),    // 5-7 次失败 → 冻结 30 秒
+];
+
+const MAX_ATTEMPTS: u32 = 10;
+
+pub struct UnlockGuard {
+    pub failed_attempts: u32,
+    pub locked_until: Option<Instant>,
+}
+
+impl UnlockGuard {
+    pub fn new() -> Self {
+        Self { failed_attempts: 0, locked_until: None }
+    }
+
+    /// 检查是否仍处于冻结期。返回 Some(剩余秒数) 或 None。
+    pub fn frozen_secs_remaining(&self) -> Option<u64> {
+        if let Some(until) = self.locked_until {
+            if until > Instant::now() {
+                let rem = until.duration_since(Instant::now()).as_secs() + 1;
+                return Some(rem);
+            }
+        }
+        None
+    }
+
+    /// 记录一次失败，按分级策略设置冻结时间。
+    pub fn record_failure(&mut self) {
+        self.failed_attempts += 1;
+        let n = self.failed_attempts;
+        for &(min_fails, freeze_secs) in FREEZE_TIERS {
+            if n >= min_fails {
+                self.locked_until = Some(Instant::now() + Duration::from_secs(freeze_secs));
+                break;
+            }
+        }
+    }
+
+    /// 成功后重置所有计数。
+    pub fn reset(&mut self) {
+        self.failed_attempts = 0;
+        self.locked_until = None;
+    }
+
+    /// 剩余可尝试次数（达到上限后 UI 可给予更强提示）
+    pub fn attempts_remaining(&self) -> u32 {
+        MAX_ATTEMPTS.saturating_sub(self.failed_attempts)
+    }
+}
 
 /// Runtime state: holds the decrypted vault data and derived key in locked memory.
 pub struct VaultState {
@@ -23,6 +81,7 @@ impl Drop for VaultState {
 /// Application-wide managed state
 pub struct AppState {
     pub vault: Mutex<Option<VaultState>>,
+    pub unlock_guard: Mutex<UnlockGuard>,
 }
 
 /// Metadata about an entry (no password exposed)
@@ -104,18 +163,60 @@ pub fn create_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(),
 /// Unlock the vault with the master password.
 #[tauri::command]
 pub fn unlock_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(), String> {
+    // ── 限流检查 ───────────────────────────────────────────────────
+    let mut guard = state.unlock_guard.lock().map_err(|e| format!("Lock error: {}", e))?;
+
+    if let Some(secs) = guard.frozen_secs_remaining() {
+        return Err(format!("frozen:{}", secs));
+    }
+    // 释放 guard 锁，避免持锁期间执行耗时的 Argon2 运算
+    drop(guard);
+
+    // ── 真正的解密逻辑 ───────────────────────────────────────────
     let path = vault::default_vault_path()?;
     if !path.exists() {
         return Err("No vault found. Create one first.".to_string());
     }
 
-    let (data, salt) = vault::decrypt_vault(&path, &password)?;
-    let key = crate::crypto::derive_key(&password, &salt)?;
+    let result = vault::decrypt_vault(&path, &password);
 
-    let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
-    *vault_lock = Some(VaultState { data, key, salt });
+    // 重新获取 guard，根据解密结果更新状态
+    let mut guard = state.unlock_guard.lock().map_err(|e| format!("Lock error: {}", e))?;
 
-    Ok(())
+    match result {
+        Ok((data, salt)) => {
+            let key = crate::crypto::derive_key(&password, &salt)
+                .map_err(|e| { guard.record_failure(); e })?;
+            guard.reset();
+            drop(guard);
+
+            let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
+            *vault_lock = Some(VaultState { data, key, salt });
+            Ok(())
+        }
+        Err(e) => {
+            guard.record_failure();
+            // 记录失败后检查是否刚刚触发冻结
+            if let Some(secs) = guard.frozen_secs_remaining() {
+                Err(format!("frozen:{}", secs))
+            } else {
+                Err(e)
+            }
+        }
+    }
+}
+
+/// 查询当前解锁限流状态（供前端初始化时同步）。
+#[tauri::command]
+pub fn get_unlock_status(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
+    let guard = state.unlock_guard.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let frozen_secs = guard.frozen_secs_remaining().unwrap_or(0);
+    Ok(serde_json::json!({
+        "failed_attempts": guard.failed_attempts,
+        "attempts_remaining": guard.attempts_remaining(),
+        "frozen_secs": frozen_secs,
+        "max_attempts": MAX_ATTEMPTS,
+    }))
 }
 
 /// Lock the vault — zeroize all in-memory sensitive data.

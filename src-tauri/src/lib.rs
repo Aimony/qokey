@@ -14,6 +14,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(AppState {
             vault: Mutex::new(None),
+            unlock_guard: Mutex::new(commands::UnlockGuard::new()),
         })
         .invoke_handler(tauri::generate_handler![
             commands::check_vault_exists,
@@ -36,6 +37,7 @@ pub fn run() {
             commands::update_folder,
             commands::delete_folder,
             commands::open_vault_folder,
+            commands::get_unlock_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

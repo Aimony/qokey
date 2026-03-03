@@ -298,20 +298,66 @@
 }
 
 .us-attempts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.8rem;
   font-family: monospace;
+  color: var(--text-secondary);
+  transition: color 0.4s ease;
+}
+
+.us-attempts-safe {
   color: var(--text-secondary);
 }
 
 .us-attempts-warning {
   color: #F59E0B;
-  /* Orange */
   font-weight: 500;
 }
 
-.us-attempts-warning span {
-  color: #D97706;
+.us-attempts-danger {
+  color: #EF4444;
   font-weight: 700;
+}
+
+.us-attempts-count {
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+}
+
+.us-attempts-warn-icon {
+  font-size: 0.9rem;
+}
+
+/* 次数变化时的抖动动画 */
+@keyframes us-bump {
+  0% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(1.35) rotate(-4deg);
+  }
+
+  50% {
+    transform: scale(1.25) rotate(4deg);
+  }
+
+  75% {
+    transform: scale(1.1) rotate(-2deg);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.us-attempts-bump .us-attempts-count {
+  animation: us-bump 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .us-submit-btn {
@@ -469,5 +515,120 @@
 
   .us-input-group {
     margin-bottom: 8px;
+  }
+}
+
+/* ── 冻结 overlay ── */
+.us-keyboard-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.us-freeze-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 16px;
+  background: var(--bg-glass, rgba(255, 255, 255, 0.92));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(239, 68, 68, 0.3);
+  animation: us-freeze-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root.dark .us-freeze-overlay {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+@keyframes us-freeze-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.us-freeze-icon {
+  font-size: 2.5rem;
+  animation: us-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes us-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+}
+
+.us-freeze-countdown {
+  font-size: 2.8rem;
+  font-weight: 800;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  color: #EF4444;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+}
+
+.us-freeze-hint {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* 冻结时状态卡片 */
+.us-status-frozen {
+  background: rgba(239, 68, 68, 0.07);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.us-status-frozen .us-status-icon {
+  color: #EF4444 !important;
+  -webkit-text-fill-color: #EF4444 !important;
+}
+
+.us-status-frozen .us-status-title {
+  color: #EF4444;
+}
+
+/* 冻结时锁图标变红波动 */
+.us-lock-frozen {
+  background: rgba(239, 68, 68, 0.12) !important;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  animation: us-lock-pulse 1.5s ease-in-out infinite !important;
+}
+
+.us-lock-icon-frozen {
+  color: #EF4444 !important;
+}
+
+@keyframes us-lock-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+
+  70% {
+    box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
   }
 }
