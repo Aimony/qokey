@@ -97,8 +97,6 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
     setError('')
     setIsSubmitting(true)
 
-    await new Promise((resolve) => setTimeout(resolve, 500))
-
     try {
       if (!vaultExists) {
         if (!confirmMode) {
