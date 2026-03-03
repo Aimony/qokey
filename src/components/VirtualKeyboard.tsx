@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react'
+import { EyeOutlined, EyeInvisibleOutlined, SafetyOutlined } from '@ant-design/icons'
 import './VirtualKeyboard.css'
 import { AlphaLayer } from './keyboard/AlphaLayer'
 import { DigitsLayer } from './keyboard/DigitsLayer'
@@ -10,6 +11,7 @@ interface VirtualKeyboardProps {
   onCancel?: () => void
   submitLabel?: string
   loading?: boolean
+  extraBelowDisplay?: React.ReactNode
 }
 
 const ALPHA_KEYS_QWERTY = [
@@ -76,7 +78,7 @@ function shuffleArray<T>(arr: T[]): T[] {
   crypto.getRandomValues(buf)
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = buf[i] % (i + 1)
-    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+      ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
   }
   return shuffled
 }
@@ -85,7 +87,8 @@ export function VirtualKeyboard({
   onSubmit,
   onCancel,
   submitLabel = 'Unlock',
-  loading = false
+  loading = false,
+  extraBelowDisplay
 }: VirtualKeyboardProps) {
   const bufferRef = useRef<number[]>([])
   const [length, setLength] = useState(0)
@@ -94,6 +97,7 @@ export function VirtualKeyboard({
   const [symbolKeys, setSymbolKeys] = useState<string[]>(SYMBOL_KEYS_STD)
   const [shiftActive, setShiftActive] = useState(false)
   const [activeLayer, setActiveLayer] = useState<'alpha' | 'digits' | 'symbols'>('alpha')
+  const [showPassword, setShowPassword] = useState(false)
 
   const reshuffleAll = useCallback(() => {
     setAlphaKeys(shuffleArray(ALPHA_KEYS_QWERTY))
@@ -145,34 +149,57 @@ export function VirtualKeyboard({
       {/* Password length indicator */}
       <div className="vk-display">
         <div className="vk-dots">
-          {Array.from({ length: Math.min(length, 32) }).map((_, i) => (
-            <span key={i} className="vk-dot" />
-          ))}
-          {length > 32 && <span className="vk-overflow">+{length - 32}</span>}
+          {length === 0 ? (
+            <span className="vk-placeholder">Tap keys to enter password</span>
+          ) : showPassword ? (
+            <span className="vk-text">{String.fromCharCode(...bufferRef.current)}</span>
+          ) : (
+            Array.from({ length: Math.min(length, 32) }).map((_, i) => (
+              <span key={i} className="vk-dot" />
+            ))
+          )}
+          {length > 32 && !showPassword && <span className="vk-overflow">+{length - 32}</span>}
+          <span className="vk-cursor" />
         </div>
-        {length === 0 && <span className="vk-placeholder">Tap keys to enter password</span>}
+        {length > 0 && (
+          <button
+            type="button"
+            className="vk-eye-btn"
+            onClick={() => setShowPassword(!showPassword)}
+            title="Toggle visibility"
+          >
+            {showPassword ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+          </button>
+        )}
       </div>
 
-      {/* Layer tabs */}
-      <div className="vk-layer-tabs">
-        <button
-          className={`vk-tab ${activeLayer === 'alpha' ? 'active' : ''}`}
-          onClick={() => setActiveLayer('alpha')}
-        >
-          abc
-        </button>
-        <button
-          className={`vk-tab ${activeLayer === 'digits' ? 'active' : ''}`}
-          onClick={() => setActiveLayer('digits')}
-        >
-          123
-        </button>
-        <button
-          className={`vk-tab ${activeLayer === 'symbols' ? 'active' : ''}`}
-          onClick={() => setActiveLayer('symbols')}
-        >
-          #+=
-        </button>
+      {extraBelowDisplay}
+
+      {/* Layer tabs and Security hint */}
+      <div className="vk-controls-row">
+        <div className="vk-security-hint">
+          <SafetyOutlined /> 安全键盘保护中
+        </div>
+        <div className="vk-layer-tabs">
+          <button
+            className={`vk-tab ${activeLayer === 'alpha' ? 'active' : ''}`}
+            onClick={() => setActiveLayer('alpha')}
+          >
+            abc
+          </button>
+          <button
+            className={`vk-tab ${activeLayer === 'digits' ? 'active' : ''}`}
+            onClick={() => setActiveLayer('digits')}
+          >
+            123
+          </button>
+          <button
+            className={`vk-tab ${activeLayer === 'symbols' ? 'active' : ''}`}
+            onClick={() => setActiveLayer('symbols')}
+          >
+            #+=
+          </button>
+        </div>
       </div>
 
       {/* Keyboard Grid */}

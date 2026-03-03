@@ -165,20 +165,13 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
               </div>
             </div>
             <div className="us-status-right">
-              {vaultExists && <span className="us-scan-link">{t('unlock.scan_key')}</span>}
+              {/* Scan link moved below input box */}
             </div>
           </div>
 
           <div className="us-form">
             <div className="us-input-group">
               <label>{t('unlock.password')}</label>
-
-              {vaultExists && (
-                <div className="us-attempts">
-                  {t('unlock.attempts_left')}
-                  <span>{attempts}</span>
-                </div>
-              )}
 
               <VirtualKeyboard
                 onSubmit={handleSubmit}
@@ -190,6 +183,16 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
                       ? t('unlock.init_confirm_button')
                       : t('unlock.init_button')
                     : t('unlock.unlock_button')
+                }
+                extraBelowDisplay={
+                  vaultExists && (
+                    <div className="us-form-meta">
+                      <div className="us-attempts us-attempts-warning">
+                        {t('unlock.attempts_left')}
+                        <span>{attempts}</span>
+                      </div>
+                    </div>
+                  )
                 }
               />
             </div>
