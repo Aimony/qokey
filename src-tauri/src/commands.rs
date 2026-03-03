@@ -3,8 +3,9 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use serde_json;
 use tauri::State;
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::Zeroize;
 
+use crate::memory::LockedKey;
 use crate::vault::{self, VaultData, VaultEntry};
 
 // ─── Unlock Rate Limiter ──────────────────────────────────────────
@@ -66,14 +67,15 @@ impl UnlockGuard {
 /// Runtime state: holds the decrypted vault data and derived key in locked memory.
 pub struct VaultState {
     pub data: VaultData,
-    pub key: Zeroizing<[u8; 32]>,
+    /// Main key held in mlock'd heap memory — never swapped to disk.
+    pub key: LockedKey,
     pub salt: [u8; 16],
 }
 
 impl Drop for VaultState {
     fn drop(&mut self) {
-        // key is Zeroizing — auto-zeroized on drop
-        // data entries implement Drop with zeroize
+        // LockedKey handles zeroize + munlock on drop automatically.
+        // data entries implement Drop with zeroize.
         self.salt.zeroize();
     }
 }
@@ -152,7 +154,8 @@ pub fn create_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(),
 
     // Immediately unlock after creation
     let (data, salt) = vault::decrypt_vault(&path, &password)?;
-    let key = crate::crypto::derive_key(&password, &salt)?;
+    let raw_key = crate::crypto::derive_key(&password, &salt)?;
+    let key = LockedKey::new(&raw_key);
 
     let mut vault_lock = state.vault.lock().map_err(|e| format!("Lock error: {}", e))?;
     *vault_lock = Some(VaultState { data, key, salt });
@@ -164,7 +167,7 @@ pub fn create_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(),
 #[tauri::command]
 pub fn unlock_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(), String> {
     // ── 限流检查 ───────────────────────────────────────────────────
-    let mut guard = state.unlock_guard.lock().map_err(|e| format!("Lock error: {}", e))?;
+    let guard = state.unlock_guard.lock().map_err(|e| format!("Lock error: {}", e))?;
 
     if let Some(secs) = guard.frozen_secs_remaining() {
         return Err(format!("frozen:{}", secs));
@@ -185,8 +188,9 @@ pub fn unlock_vault(password: Vec<u8>, state: State<'_, AppState>) -> Result<(),
 
     match result {
         Ok((data, salt)) => {
-            let key = crate::crypto::derive_key(&password, &salt)
+            let raw_key = crate::crypto::derive_key(&password, &salt)
                 .map_err(|e| { guard.record_failure(); e })?;
+            let key = LockedKey::new(&raw_key);
             guard.reset();
             drop(guard);
 
@@ -306,7 +310,7 @@ pub fn add_entry(input: EntryInput, state: State<'_, AppState>) -> Result<String
     };
 
     vs.data.entries.push(entry);
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
 
     Ok(id)
 }
@@ -341,7 +345,7 @@ pub fn update_entry(id: String, input: EntryInput, state: State<'_, AppState>) -
     }
     entry.updated_at = now;
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
 
     Ok(())
 }
@@ -359,7 +363,7 @@ pub fn delete_entry(id: String, state: State<'_, AppState>) -> Result<(), String
         return Err("Entry not found".to_string());
     }
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
 
     Ok(())
 }
@@ -401,10 +405,11 @@ pub fn change_master_password(new_password: Vec<u8>, state: State<'_, AppState>)
 
     // Derive new key and salt
     let new_salt = crate::crypto::generate_salt();
-    let new_key = crate::crypto::derive_key(&new_password, &new_salt)?;
+    let raw_key = crate::crypto::derive_key(&new_password, &new_salt)?;
+    let new_key = LockedKey::new(&raw_key);
 
     // Save with new key and salt
-    vault::save_vault(&path, &new_key, &new_salt, &vs.data)?;
+    vault::save_vault(&path, new_key.as_ref(), &new_salt, &vs.data)?;
 
     // Update in-memory state
     vs.key = new_key;
@@ -426,7 +431,7 @@ pub fn toggle_favorite(id: String, state: State<'_, AppState>) -> Result<(), Str
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs() as i64;
     entry.updated_at = now;
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(())
 }
 
@@ -443,7 +448,7 @@ pub fn move_to_trash(id: String, state: State<'_, AppState>) -> Result<(), Strin
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs() as i64;
     entry.updated_at = now;
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(())
 }
 
@@ -460,7 +465,7 @@ pub fn restore_from_trash(id: String, state: State<'_, AppState>) -> Result<(), 
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_secs() as i64;
     entry.updated_at = now;
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(())
 }
 
@@ -473,7 +478,7 @@ pub fn empty_trash(state: State<'_, AppState>) -> Result<(), String> {
 
     vs.data.entries.retain(|e| !e.trash);
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(())
 }
 
@@ -503,7 +508,7 @@ pub fn add_folder(name: String, state: State<'_, AppState>) -> Result<VaultFolde
     };
     vs.data.folders.push(folder.clone());
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(folder)
 }
 
@@ -527,7 +532,7 @@ pub fn update_folder(id: String, name: Option<String>, color: Option<String>, st
         }
     }
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(())
 }
 
@@ -546,7 +551,7 @@ pub fn delete_folder(id: String, state: State<'_, AppState>) -> Result<(), Strin
         }
     }
 
-    vault::save_vault(&path, &vs.key, &vs.salt, &vs.data)?;
+    vault::save_vault(&path, vs.key.as_ref(), &vs.salt, &vs.data)?;
     Ok(())
 }
 
