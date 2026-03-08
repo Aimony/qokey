@@ -1,72 +1,105 @@
-# qokey
+# <p align="center">Qokey</p>
 
-Qokey is a secure, local, encrypted password manager built with **Tauri**, **React**, and **TypeScript**.
+<p align="center">
+  <strong>Security, Privacy, and Elegance — All in One Local Vault.</strong>
+</p>
 
-It prioritizes your privacy by storing all data locally on your device, heavily encrypted.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.1.0-blue.svg?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/Tauri-v2-orange.svg?style=flat-square&logo=tauri" alt="Tauri" />
+  <img src="https://img.shields.io/badge/React-v19-blue.svg?style=flat-square&logo=react" alt="React" />
+</p>
 
-## Features
+---
 
-- **Local Storage**: Your passwords never leave your device.
-- **Strong Encryption**: Uses XChaCha20-Poly1305 and Argon2id.
-- **Master Password**: Everything is locked behind a single master password.
-- **Password Generator**: Easily create strong, random passwords.
-- **Customizable Entries**: Store usernames, passwords, URLs, and secure notes.
-- **Clipboard Management**: Automatically clears copied passwords from the clipboard.
-- **Modern UI**: Clean and intuitive interface powered by Ant Design.
+**Qokey** is a next-generation, local-first password manager designed with a "security-by-default" philosophy. Built using **Tauri v2**, **React 19**, and **Rust**, it combines military-grade encryption with a premium, glassmorphism-inspired user interface.
 
-## Security Overview
+## ✨ Visual Preview
 
-The vault data is stored encrypted on the disk using industry-standard cryptography:
+<p align="center">
+  <img src="assets/screenshots/preview.png" alt="Qokey Preview" width="800" style="border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);" />
+</p>
 
-- **Algorithm**: XChaCha20-Poly1305 is used for bulk data encryption.
-- **Key Derivation**: Argon2id derives the encryption key from your master password and a 16-byte random salt.
-- **In-Memory Security**: The `zeroize` crate is used to securely wipe sensitive data (like plaintext passwords and encryption keys) from memory as soon as they are no longer needed.
+## 🚀 Key Features
 
-### Where is my data?
+### 🔐 Uncompromising Security
+- **Zero-Trust Local Storage**: Your vault never leaves your machine. No cloud, no third-party servers, no leaks.
+- **Advanced Encryption**: Leverages **XChaCha20-Poly1305** for authenticated encryption and **Argon2id** for industry-leading key derivation.
+- **Memory Hardening**: Powered by Rust's `zeroize` to ensure sensitive data is wiped from RAM immediately after use.
 
-Your encrypted vault is saved in your local user app data folder:
+### 🎨 Premium User Experience
+- **Glassmorphism UI**: A stunning, modern interface built with **Ant Design 6**, featuring deep gradients and subtle micro-interactions.
+- **Interactive Vault Graph**: Visualize your digital life with a D3-powered relationship graph of your accounts.
+- **Smart Virtual Keyboard**: A built-in security keyboard to thwart hardware keyloggers while maintaining ease of use.
+- **Multi-Language Support**: Seamlessly switch between **English** and **Chinese** (Localization-ready).
 
-- **Windows**: `%APPDATA%\qokey\vault.dat`
-- **Linux/macOS**: `~/.config/qokey/vault.dat`
+### 🛠️ Utility & Productivity
+- **Intelligent Generator**: Create cryptographically strong passwords on the fly.
+- **Auto-Clear Clipboard**: Configurable timer to purge sensitive data from your clipboard.
+- **Flexible Entries**: Manage passwords, secure notes, URLs, and custom tags with ease.
 
-_Only someone with your exact master password can unlock this file._
+## 🛡️ Security Architecture
 
-### Why is it safe from cracking?
+Qokey employs a multi-layered security model to protect your data at rest and in transit (within your system memory).
 
-Qokey uses multi-layered protection to prevent your password from being cracked:
+### Encryption Flow
 
-1.  **Anti-Brute Force & Rainbow Tables**:
-    - The **Argon2id** algorithm is heavily configured requiring high RAM (`64MB`) and multiple compute iterations per single guess. This completely nullifies attackers using high-concurrency GPU clusters to guess thousands of passwords per second.
-    - A random **16-byte Salt** guarantees your key is unique every time. Even if you use a common password, a pre-computed dictionary (Rainbow Table) attack is completely useless against your file.
-2.  **Ciphertext Recovery Resistance**: The underlying bulk data encryption uses **XChaCha20-Poly1305** with a 256-bit key length. Poly1305 additionally provides message authentication (MAC), so if the vault file is tampered with by even a single byte, it immediately throws an error and rejects decryption.
-3.  **Memory Protection**: To prevent malware from stealing your data while it's unlocked, sensitive fields in RAM (like your plaintext master password and AES keys) are immediately securely zeroized (written over with zeros) right after they are used using the `zeroize` library.
+```mermaid
+graph TD
+    A[Master Password] --> B{Argon2id KDF}
+    S[16-byte Random Salt] --> B
+    B --> K[256-bit Encryption Key]
+    D[Plaintext Vault Data] --> E[XChaCha20-Poly1305]
+    K --> E
+    E --> F[Encrypted .dat File]
+    F --> G[Disk Storage]
+    
+    subgraph RAM Protection
+    K -.-> Z[Zeroize / Memory Wipe]
+    end
+```
 
-**Note:** The system is virtually unbreakable cryptographically. The ONLY weak link in the entire chain is your master password choice. Ensure your master password is long and not easily guessable (e.g. `Correct-Horse-Battery-Staple-99`).
+### Key Technical Specs
+| Component | Implementation | Why? |
+| :--- | :--- | :--- |
+| **Bulk Encryption** | XChaCha20-Poly1305 | Modern, fast, and provides built-in authentication (MAC). |
+| **Key Derivation** | Argon2id | Best-in-class resistance against GPU/ASIC brute-force attacks. |
+| **Memory Safe** | Rust (Zeroize) | Prevents "Cold Boot" attacks and RAM scraping. |
+| **Backend** | Tauri v2 | Minimal attack surface compared to standard Electron apps. |
 
-## Setup & Development
+## 🛠️ Development Setup
 
 ### Prerequisites
+- **Node.js**: (v18+) with `pnpm`
+- **Rust**: Latest stable version
+- **System Dependencies**: See [Tauri Prerequisites](https://tauri.app/v2/guides/getting-started/prerequisites/)
 
-- [Node.js](https://nodejs.org/) (Use `pnpm` as the package manager)
-- [Rust](https://www.rust-lang.org/tools/install)
-- [Tauri Prerequisites](https://tauri.app/v1/guides/getting-started/prerequisites)
+### Getting Started
 
-### Commands
+1. **Clone & Install**
+   ```bash
+   git clone https://github.com/Aimony/qokey.git
+   cd qokey
+   pnpm install
+   ```
 
-Install dependencies:
+2. **Run Development Mode**
+   ```bash
+   pnpm tauri dev
+   ```
 
-```bash
-pnpm install
-```
+3. **Production Build**
+   ```bash
+   pnpm tauri build
+   ```
 
-Run the development server natively:
+## 📄 License
 
-```bash
-pnpm tauri dev
-```
+Distributed under the MIT License. See `LICENSE` for more information.
 
-Build for production:
+---
 
-```bash
-pnpm tauri build
-```
+<p align="center">
+  Made with ❤️ for Privacy.
+</p>
