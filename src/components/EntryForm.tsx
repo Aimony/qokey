@@ -126,6 +126,12 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
         onFinish={handleSubmit}
         className="ef-form-antd"
       >
+        {/* 隐藏的输入框，防止浏览器自动填充 */}
+        <div style={{ display: 'none' }}>
+          <input type="text" name="dummy_username" />
+          <input type="password" name="dummy_password" />
+        </div>
+
         <Form.Item
           label={t('form.item_title')}
           name="title"
@@ -134,7 +140,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           <Input
             placeholder={t('form.item_title_ph')}
             size="large"
-            autoComplete="off"
+            autoComplete="new-password"
             spellCheck={false}
             autoFocus
           />
@@ -146,7 +152,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
               <Input
                 placeholder={t('form.item_user_ph')}
                 size="large"
-                autoComplete="off"
+                autoComplete="new-password"
                 spellCheck={false}
               />
             </Form.Item>
@@ -156,7 +162,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
               <Input
                 placeholder={t('form.item_email_ph', 'mail@example.com')}
                 size="large"
-                autoComplete="off"
+                autoComplete="new-password"
                 spellCheck={false}
               />
             </Form.Item>
@@ -192,7 +198,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           <Input
             placeholder={t('form.item_url_ph')}
             size="large"
-            autoComplete="off"
+            autoComplete="new-password"
             spellCheck={false}
           />
         </Form.Item>
@@ -236,7 +242,7 @@ export function EntryForm({ onSubmit, onCancel, initial, folders, mode }: EntryF
           <TextArea
             placeholder={t('form.item_notes_ph')}
             rows={3}
-            autoComplete="off"
+            autoComplete="new-password"
             spellCheck={false}
           />
         </Form.Item>
