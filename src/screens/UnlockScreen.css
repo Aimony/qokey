@@ -181,7 +181,7 @@
 }
 
 .us-status-card:not(.us-status-error) .us-status-icon {
-  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -312,12 +312,12 @@
 }
 
 .us-attempts-warning {
-  color: #F59E0B;
+  color: #f59e0b;
   font-weight: 500;
 }
 
 .us-attempts-danger {
-  color: #EF4444;
+  color: #ef4444;
   font-weight: 700;
 }
 
@@ -363,9 +363,11 @@
 .us-submit-btn {
   height: 48px !important;
   border-radius: 8px !important;
-  background: linear-gradient(135deg,
-      var(--accent-primary),
-      var(--accent-primary-hover)) !important;
+  background: linear-gradient(
+    135deg,
+    var(--accent-primary),
+    var(--accent-primary-hover)
+  ) !important;
   border: none !important;
   font-weight: 600 !important;
   font-size: 1rem !important;
@@ -564,7 +566,6 @@
 }
 
 @keyframes us-pulse {
-
   0%,
   100% {
     opacity: 1;
@@ -581,7 +582,7 @@
   font-size: 2.8rem;
   font-weight: 800;
   font-family: 'SF Mono', 'Fira Code', monospace;
-  color: #EF4444;
+  color: #ef4444;
   letter-spacing: 0.05em;
   line-height: 1;
   text-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
@@ -600,12 +601,12 @@
 }
 
 .us-status-frozen .us-status-icon {
-  color: #EF4444 !important;
-  -webkit-text-fill-color: #EF4444 !important;
+  color: #ef4444 !important;
+  -webkit-text-fill-color: #ef4444 !important;
 }
 
 .us-status-frozen .us-status-title {
-  color: #EF4444;
+  color: #ef4444;
 }
 
 /* 冻结时锁图标变红波动 */
@@ -616,7 +617,7 @@
 }
 
 .us-lock-icon-frozen {
-  color: #EF4444 !important;
+  color: #ef4444 !important;
 }
 
 @keyframes us-lock-pulse {

@@ -201,7 +201,7 @@ export function VaultGraph({ entries, folders, onToggleSidebar, showMenuButton }
             setIsModalVisible(true)
           } catch (e) {
             console.error(e)
-            message.error(t('common.error_load', { defaultValue: 'Failed to load details' }))
+            message.error(t('common.error_load'))
           }
         }
       })
@@ -290,18 +290,18 @@ export function VaultGraph({ entries, folders, onToggleSidebar, showMenuButton }
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Text style={{ transition: 'color var(--transition-default)' }}>
-            {t('graph.group_by', { defaultValue: '分组维度:' })}{' '}
+            {t('graph.group_by')}{' '}
           </Text>
           <Select
             value={groupBy}
             onChange={(val) => setGroupBy(val as GroupByOption)}
             style={{ width: 150 }}
             options={[
-              { value: 'folder', label: t('graph.opt_folder', { defaultValue: '文件夹' }) },
-              { value: 'title', label: t('graph.opt_title', { defaultValue: '名称' }) },
-              { value: 'username', label: t('graph.opt_username', { defaultValue: '用户名' }) },
-              { value: 'email', label: t('graph.opt_email', { defaultValue: '邮箱' }) },
-              { value: 'date', label: t('graph.opt_date', { defaultValue: '创建日期' }) }
+              { value: 'folder', label: t('graph.opt_folder') },
+              { value: 'title', label: t('graph.opt_title') },
+              { value: 'username', label: t('graph.opt_username') },
+              { value: 'email', label: t('graph.opt_email') },
+              { value: 'date', label: t('graph.opt_date') }
             ]}
           />
         </div>
@@ -344,19 +344,21 @@ export function VaultGraph({ entries, folders, onToggleSidebar, showMenuButton }
               <>
                 {hoverDetail.username && (
                   <div>
-                    <Text type="secondary">用户名:</Text> <Text>{hoverDetail.username}</Text>
+                    <Text type="secondary">{t('graph.lbl_username')}</Text>{' '}
+                    <Text>{hoverDetail.username}</Text>
                   </div>
                 )}
                 {hoverDetail.email && (
                   <div>
-                    <Text type="secondary">邮箱:</Text> <Text>{hoverDetail.email}</Text>
+                    <Text type="secondary">{t('graph.lbl_email')}</Text>{' '}
+                    <Text>{hoverDetail.email}</Text>
                   </div>
                 )}
               </>
             )}
             {hoverDetail.type === 'Group' && (
               <div>
-                <Text type="secondary">聚合节点</Text>
+                <Text type="secondary">{t('graph.group_node')}</Text>
               </div>
             )}
           </div>

@@ -16,7 +16,8 @@
     "theme_dark": "Dark Mode",
     "theme_system": "System Default",
     "online": "Online",
-    "clear": "Clear"
+    "clear": "Clear",
+    "error_load": "Failed to load details"
   },
   "unlock": {
     "title": "Unlock Your Vault",
@@ -52,7 +53,8 @@
     "open_vault_folder": "Open Data Folder",
     "lock_vault": "Lock Vault",
     "menu_edit_folder": "Edit Folder",
-    "menu_color_folder": "Set Color"
+    "menu_color_folder": "Set Color",
+    "graph": "Interaction Map"
   },
   "vault": {
     "title": "My Vault",
@@ -148,5 +150,16 @@
     "btn_create": "Create",
     "msg_created": "Folder created",
     "msg_failed": "Failed to create folder"
+  },
+  "graph": {
+    "group_by": "Group By:",
+    "opt_folder": "Folder",
+    "opt_title": "Title",
+    "opt_username": "Username",
+    "opt_email": "Email",
+    "opt_date": "Date Created",
+    "lbl_username": "Username:",
+    "lbl_email": "Email:",
+    "group_node": "Aggregated Node"
   }
 }

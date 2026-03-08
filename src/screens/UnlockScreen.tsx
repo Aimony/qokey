@@ -62,9 +62,9 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
   const startCountdown = useCallback((secs: number) => {
     if (countdownRef.current) clearInterval(countdownRef.current)
     setFrozenSecs(secs)
-    setFrozenAnimKey(k => k + 1)
+    setFrozenAnimKey((k) => k + 1)
     countdownRef.current = setInterval(() => {
-      setFrozenSecs(prev => {
+      setFrozenSecs((prev) => {
         if (prev <= 1) {
           clearInterval(countdownRef.current!)
           countdownRef.current = null
@@ -78,12 +78,16 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
   /** 初始化时从后端同步限流状态（防止进程复用场景） */
   useEffect(() => {
     if (!vaultExists) return
-    invoke<UnlockStatus>('get_unlock_status').then(status => {
-      setFailedAttempts(status.failed_attempts)
-      if (status.frozen_secs > 0) {
-        startCountdown(status.frozen_secs)
-      }
-    }).catch(() => {/* 忽略 */ })
+    invoke<UnlockStatus>('get_unlock_status')
+      .then((status) => {
+        setFailedAttempts(status.failed_attempts)
+        if (status.frozen_secs > 0) {
+          startCountdown(status.frozen_secs)
+        }
+      })
+      .catch(() => {
+        /* 忽略 */
+      })
   }, [vaultExists, startCountdown])
 
   useEffect(() => {
@@ -135,20 +139,20 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
       if (firstPassword) crypto.getRandomValues(firstPassword)
 
       if (vaultExists) {
-        const errStr: string = typeof e === 'string' ? e : (e.message || '')
+        const errStr: string = typeof e === 'string' ? e : e.message || ''
 
         if (errStr.startsWith('frozen:')) {
           // 后端返回冻结状态
           const secs = parseInt(errStr.split(':')[1], 10) || 30
-          setFailedAttempts(prev => {
+          setFailedAttempts((prev) => {
             const next = prev + 1
             return next
           })
           startCountdown(secs)
           setError('') // 冻结时不显示普通错误，显示冻结 overlay
         } else {
-          setFailedAttempts(prev => prev + 1)
-          setFrozenAnimKey(k => k + 1) // 触发次数抖动
+          setFailedAttempts((prev) => prev + 1)
+          setFrozenAnimKey((k) => k + 1) // 触发次数抖动
           if (errStr.includes('invalid password')) {
             setError(t('unlock.error_incorrect'))
           } else {
@@ -158,7 +162,7 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
       } else {
         setConfirmMode(false)
         setFirstPassword(null)
-        const errStr: string = typeof e === 'string' ? e : (e.message || '')
+        const errStr: string = typeof e === 'string' ? e : e.message || ''
         if (errStr.includes('invalid password')) {
           setError(t('unlock.error_incorrect'))
         } else {
@@ -252,7 +256,9 @@ export function UnlockScreen({ vaultExists, onUnlocked }: UnlockScreenProps) {
           </h1>
           <p className="us-subtitle">{t('unlock.subtitle')}</p>
 
-          <div className={`us-status-card ${error ? 'us-status-error' : ''} ${isFrozen ? 'us-status-frozen' : ''}`}>
+          <div
+            className={`us-status-card ${error ? 'us-status-error' : ''} ${isFrozen ? 'us-status-frozen' : ''}`}
+          >
             <div className="us-status-left">
               <SafetyOutlined className="us-status-icon" />
               <div className="us-status-info">

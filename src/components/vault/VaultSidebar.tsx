@@ -170,7 +170,7 @@ export function VaultSidebar({
     {
       id: 'graph',
       icon: <NodeIndexOutlined />,
-      label: t('sidebar.graph', { defaultValue: '交互图' }),
+      label: t('sidebar.graph'),
       count: 0,
       color: 'var(--text-secondary)'
     }

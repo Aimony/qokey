@@ -16,7 +16,8 @@
     "theme_dark": "暗色模式",
     "theme_system": "跟随系统",
     "online": "在线",
-    "clear": "清除颜色"
+    "clear": "清除颜色",
+    "error_load": "获取详情失败"
   },
   "unlock": {
     "title": "解锁您的保险库",
@@ -52,7 +53,8 @@
     "open_vault_folder": "打开数据文件夹",
     "lock_vault": "锁定保险库",
     "menu_edit_folder": "编辑文件夹",
-    "menu_color_folder": "设置颜色"
+    "menu_color_folder": "设置颜色",
+    "graph": "交互图"
   },
   "vault": {
     "title": "我的保险库",
@@ -148,5 +150,16 @@
     "btn_create": "创建",
     "msg_created": "文件夹已创建",
     "msg_failed": "创建文件夹失败"
+  },
+  "graph": {
+    "group_by": "分组维度:",
+    "opt_folder": "文件夹",
+    "opt_title": "名称",
+    "opt_username": "用户名",
+    "opt_email": "邮箱",
+    "opt_date": "创建日期",
+    "lbl_username": "用户名:",
+    "lbl_email": "邮箱:",
+    "group_node": "聚合节点"
   }
 }
